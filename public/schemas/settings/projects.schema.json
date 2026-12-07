@@ -215,6 +215,14 @@
 						"description": "Which group the project appears under on the Projects page. 'featured' is flagship work shown first; 'secondary' is split by status into in-development and shipped; 'hidden' keeps it out of the listing entirely.",
 						"default": "secondary"
 					},
+					"groups": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"uniqueItems": true,
+						"description": "Extra shelves the project also appears on, besides its tier. 'quality-of-life' lists it under Quality of Life."
+					},
 					"order": {
 						"type": "integer",
 						"minimum": 0,
