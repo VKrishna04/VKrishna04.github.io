@@ -266,6 +266,11 @@ function generateStructuredData(seo) {
 		"@type": sd.type || "Person",
 	};
 
+	// One identifier for the owner, which project pages and other sites can cite.
+	if (seo.canonical && structuredData["@type"] === "Person") {
+		structuredData["@id"] = `${String(seo.canonical).replace(/\/+$/, "")}/#person`;
+	}
+
 	if (seo.author) {
 		structuredData.name = seo.author;
 	}

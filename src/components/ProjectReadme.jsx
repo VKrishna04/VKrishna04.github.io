@@ -182,6 +182,38 @@ const heading = (Tag, className) =>
 		return <Tag className={className}>{children}</Tag>
 	}
 
+// README links are third-party content and get nofollow, except links to the
+// site's own domain and its subdomains, which search engines should follow.
+const isOwnSite = (href, siteUrl) => {
+	try {
+		const site = new URL(siteUrl).hostname
+		const host = new URL(href).hostname
+		return host === site || host.endsWith(`.${site}`)
+	} catch {
+		return false
+	}
+}
+
+const link = (siteUrl) =>
+	function A({ href, children }) {
+		return href ? (
+			<a
+				href={href}
+				target="_blank"
+				rel={
+					isOwnSite(href, siteUrl)
+						? "noopener"
+						: "noopener noreferrer nofollow ugc"
+				}
+				className="text-purple-300 underline underline-offset-2 hover:text-purple-200"
+			>
+				{children}
+			</a>
+		) : (
+			<span>{children}</span>
+		)
+	}
+
 const COMPONENTS = {
 	h1: heading("h2", "text-2xl font-bold text-white mt-10 mb-4"),
 	h2: heading("h3", "text-xl font-bold text-white mt-8 mb-3"),
@@ -193,19 +225,7 @@ const COMPONENTS = {
 	p: ({ children }) => (
 		<p className="text-gray-300 leading-relaxed mb-4">{children}</p>
 	),
-	a: ({ href, children }) =>
-		href ? (
-			<a
-				href={href}
-				target="_blank"
-				rel="noopener noreferrer nofollow ugc"
-				className="text-purple-300 underline underline-offset-2 hover:text-purple-200"
-			>
-				{children}
-			</a>
-		) : (
-			<span>{children}</span>
-		),
+	a: link(),
 	ul: ({ children }) => (
 		<ul className="list-disc pl-6 space-y-2 text-gray-300 mb-4">{children}</ul>
 	),
@@ -286,7 +306,7 @@ const COMPONENTS = {
 	td: ({ children }) => <td className="px-4 py-3 align-top">{children}</td>,
 }
 
-const ProjectReadme = ({ readme, accent }) => {
+const ProjectReadme = ({ readme, accent, siteUrl }) => {
 	if (!readme?.markdown) return null
 
 	const body = (
@@ -300,7 +320,7 @@ const ProjectReadme = ({ readme, accent }) => {
 				disallowedElements={DISALLOWED}
 				unwrapDisallowed
 				urlTransform={makeUrlTransform(readme.imageBase, readme.linkBase)}
-				components={COMPONENTS}
+				components={{ ...COMPONENTS, a: link(siteUrl) }}
 			>
 				{readme.markdown}
 			</Markdown>

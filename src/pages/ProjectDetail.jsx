@@ -288,6 +288,7 @@ const ProjectDetail = () => {
 	const [project, setProject] = useState(null)
 	const [missing, setMissing] = useState(false)
 	const [views, setViews] = useState(null)
+	const [siteUrl, setSiteUrl] = useState("")
 	const [siblings, setSiblings] = useState(null)
 	const trackedSlug = useRef(null)
 
@@ -422,6 +423,7 @@ const ProjectDetail = () => {
 		const applyHead = (settings) => {
 			if (cancelled) return
 			const SITE = getSiteUrl(settings)
+			setSiteUrl(SITE)
 			const ownerName = getOwnerName(settings)
 		const url = `${SITE}/projects/${project.slug}`
 		const kind =
@@ -450,13 +452,20 @@ const ProjectDetail = () => {
 				name: project.name,
 				description,
 				url,
+				// The project's own website, so both pages are read as one thing.
+				sameAs: safeUrl(project.links?.live) || undefined,
 				codeRepository: project.links?.repo || undefined,
 				programmingLanguage: project.technologies || undefined,
 				keywords: (project.tags || []).join(", ") || undefined,
 				dateCreated: project.period?.start || undefined,
 				image: project.seo?.image || project.media?.cover || undefined,
 				author: ownerName
-					? { "@type": "Person", name: ownerName, url: SITE }
+					? {
+							"@type": "Person",
+							"@id": `${SITE}/#person`,
+							name: ownerName,
+							url: SITE,
+						}
 					: undefined,
 				isPartOf: {
 					"@type": "CollectionPage",
@@ -679,7 +688,11 @@ const ProjectDetail = () => {
 							<div className="mt-16 h-4 w-1/3 animate-pulse rounded bg-white/[0.06]" />
 						}
 					>
-						<ProjectReadme readme={project.readme} accent={accent} />
+						<ProjectReadme
+							readme={project.readme}
+							accent={accent}
+							siteUrl={siteUrl}
+						/>
 					</Suspense>
 				)}
 
