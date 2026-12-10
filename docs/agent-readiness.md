@@ -1,4 +1,4 @@
-# Agent readiness backlog
+# Agent readiness
 
 Source: Cloudflare dashboard, Agent Readiness, Diagnostics for vkrishna04.me (noted 2026-12-11).
 
@@ -12,25 +12,36 @@ Rule: publish a discovery file only when the thing it describes exists. A file t
 advertises a login, agent or payment API this site does not have would send agents
 to something that fails.
 
-## Live and passing the scan
+## Live
 
 | Item | Where |
 | --- | --- |
 | Content Signals | `robots.txt`, written by `scripts/generate-sitemap.js`. All three are `yes`, taken from `seo.crawling` in `public/settings.json`. |
-| API Catalog | `/.well-known/api-catalog`, written by `scripts/generate-ai-data.js` |
+| API Catalog | `/.well-known/api-catalog`, written by `scripts/generate-ai-data.js`, with `service-desc` pointing at `/api/openapi.json` |
 | Link headers | `public/_headers` |
 | Agent Skills index | `/.well-known/agent-skills/index.json` |
 | WebMCP | `src/webmcp.js` |
+| Markdown negotiation | Copies generated at build, served by `worker/index.js` when `Accept` names `text/markdown` |
+| MCP server | `/mcp` in `worker/index.js`, read-only, same tools as WebMCP |
+| MCP server card | `/.well-known/mcp/server-card.json`, served by the Worker so template forks do not advertise it |
+| AI catalog (ARD) | `/.well-known/ai-catalog.json`, served by the Worker |
+| DNS-AID | `SVCB` record at `_index._agents.vkrishna04.me`, set in the Cloudflare dashboard zone, not in this repo. DNSSEC validated. |
 
-## To build, one commit each
+The scan still reported DNS-AID missing right after the record was added, because
+the resolver had cached the earlier "no such record" answer. Re-run it after an hour.
 
-| Order | Item | Notes |
-| --- | --- | --- |
-| 1 | Markdown negotiation | Markdown copies generated at build, a small Worker serves them when `Accept` names `text/markdown`. The Cloudflare toggle needs a Pro plan. |
-| 2 | `service-desc` in the API Catalog | The scan passes without it, the spec asks for it. OpenAPI file for the four JSON endpoints. |
-| 3 | MCP server and server card | Read-only `/mcp` over the same JSON. Serve the card from the Worker so template forks do not advertise it. |
-| 4 | DNS-AID record | Only after `/mcp` is live. The zone already has DNSSEC active. |
-| 5 | Project subdomains | Content Signals and `llms.txt` in each project repo. |
+## Project subdomains
+
+Content Signals and `llms.txt` (where the site had none) are committed for 19
+project repos but **not pushed**. Patches are in `.git/agent-readiness-patches/`
+of this checkout.
+
+- Gawah: the commit is on `life/nice-nightingale-784649`, not `main`. Needs a
+  decision before pushing.
+- Chronos-Ledger, CogniGate, EquiLens: a push to `main` also publishes Docker images.
+- `pensive.vkrishna04.me` serves a placeholder, and its `llms.txt` says so.
+- `pilot.vkrishna04.me` returned 530 and `audio.vkrishna04.me` returned 404 at `/`.
+  Neither was changed.
 
 ## Not published: nothing real to describe
 
@@ -42,8 +53,11 @@ to something that fails.
 | A2A Agent Card | A running A2A agent |
 | Web Bot Auth | This site sending bot requests of its own |
 | ACP, AP2, MPP, UCP, x402 | Something for sale |
+| Personal Agent Protocol | Not done. The scanner lists it as informational only. |
 
 ## Related, outside the scan
 
-- Bot Fight Mode is on for the zone and may challenge AI agents. It is a security
-  setting, so it stays unless the owner changes it.
+- Bot Fight Mode is on for the zone and may challenge AI agents and MCP clients.
+  It is a security setting, so it stays unless the owner changes it.
+- `/api/openapi.json` carries `_attribution` at its root because the build requires
+  it on every file in `dist/api`. Strict OpenAPI linters may flag that field.
