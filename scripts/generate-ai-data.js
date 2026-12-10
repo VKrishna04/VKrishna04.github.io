@@ -293,6 +293,83 @@ Licensed ${ATTRIBUTION.license}. Attribution required by NOTICE, Apache License 
 `
 fs.writeFileSync(path.join(__dirname, "..", "public", "llms.txt"), llmsTxt)
 
+// --- md/*.md ---
+// A markdown copy of each page. worker/index.js serves these to clients that
+// send Accept: text/markdown.
+const mdDir = path.join(__dirname, "..", "public", "md")
+fs.rmSync(mdDir, { recursive: true, force: true })
+fs.mkdirSync(path.join(mdDir, "projects"), { recursive: true })
+
+const writeMd = (name, body) =>
+  fs.writeFileSync(
+    path.join(mdDir, `${name}.md`),
+    `${body.trim()}\n\n---\n${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}\n`
+  )
+const readData = (file) => {
+  try {
+    return JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, "..", "public", "data", "projects", file),
+        "utf8"
+      )
+    )
+  } catch {
+    return null
+  }
+}
+const lines = (items) => items.join("\n")
+
+writeMd("index", llmsTxt.split("\n## Credits")[0])
+
+const skillLines = (about?.skills || []).map(
+  (c) => `- ${c.category}: ${(c.items || []).map((s) => s?.name || s).join(", ")}`
+)
+writeMd(
+  "about",
+  `# About ${home?.name || ""}\n\n${bioText}\n\n## Skills\n${lines(skillLines)}`
+)
+writeMd(
+  "resume",
+  `# Resume: ${home?.name || ""}\n${section("Experience", experienceMd)}${section("Education", educationMd)}`
+)
+
+const contactLines = (settings.social?.platforms || [])
+  .filter((p) => p.enabled !== false && p.showInContact)
+  .map((p) => `- [${p.label || p.name}](${p.url})`)
+writeMd("contact", `# Contact ${home?.name || ""}\n\n${lines(contactLines)}`)
+
+const listed = readData("index.json")?.projects || []
+const projectLines = listed.map(
+  (p) => `- [${p.name}](${SITE}/projects/${p.slug}): ${p.tagline || p.summary || ""}`
+)
+writeMd("projects", `# Projects\n\n${lines(projectLines)}`)
+
+for (const { slug } of listed) {
+  const p = readData(`${slug}.json`)
+  if (!p) continue
+  const highlights = (p.highlights || []).map((h) => `- ${h}`)
+  const links = Object.entries(p.links || {})
+    .filter(([, url]) => url)
+    .map(([label, url]) => `- ${label}: ${url}`)
+  const prose = (p.sections || [])
+    .filter((s) => s.type === "prose" && s.body)
+    .map((s) => section(s.heading, s.body))
+  writeMd(
+    `projects/${slug}`,
+    [
+      `# ${p.name}`,
+      p.tagline,
+      p.summary,
+      p.technologies?.length && `Technologies: ${p.technologies.join(", ")}`,
+      highlights.length && `## Highlights\n${lines(highlights)}`,
+      prose.join(""),
+      links.length && `## Links\n${lines(links)}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n")
+  )
+}
+
 // --- .well-known/ai-plugin.json ---
 fs.writeFileSync(
   path.join(__dirname, "..", "public", ".well-known", "ai-plugin.json"),
