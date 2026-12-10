@@ -16,8 +16,8 @@ not_found_handling = "single-page-application"
 # serve /about itself, matching the canonical tags and sitemap (no 307 to /about/)
 html_handling = "drop-trailing-slash"
 binding = "ASSETS"
-# only page routes reach the Worker; every other file is served directly
-run_worker_first = ["/", "/about", "/projects", "/projects/*", "/resume", "/contact"]
+# only these paths reach the Worker; every other file is served directly
+run_worker_first = ["/", "/about", "/projects", "/projects/*", "/resume", "/contact", "/mcp", "/.well-known/mcp/server-card.json", "/.well-known/ai-catalog.json"]
 
 [vars]
 NODE_VERSION = "24"

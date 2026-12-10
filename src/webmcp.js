@@ -1,7 +1,8 @@
 // WebMCP: lets an in-browser agent query the portfolio without scraping the
 // page. Does nothing in browsers that lack the API.
 
-const TOOLS = [
+// worker/index.js serves the same tools over MCP.
+export const TOOLS = [
 	{
 		name: "get_profile",
 		description:
