@@ -8,9 +8,8 @@ Check with:
 curl -X POST https://isitagentready.com/api/scan -H "Content-Type: application/json" -d '{"url":"https://vkrishna04.me"}'
 ```
 
-Rule: publish a discovery file only when the thing it describes exists. A file that
-advertises a login, agent or payment API this site does not have would send agents
-to something that fails.
+Rule: never advertise something that does not exist. Where agents probe for a
+login, agent or payment API this site does not have, it answers that it has none.
 
 ## Live
 
@@ -22,38 +21,47 @@ to something that fails.
 | Agent Skills index | `/.well-known/agent-skills/index.json` |
 | WebMCP | `src/webmcp.js` |
 | Markdown negotiation | Copies generated at build, served by `worker/index.js` when `Accept` names `text/markdown` |
-| MCP server | `/mcp` in `worker/index.js`, read-only, same tools as WebMCP |
+| MCP server | `/mcp` in `worker/index.js`, read-only, same tools as WebMCP. `get_everything` returns the whole portfolio as markdown, or as JSON with `format: "json"`. |
 | MCP server card | `/.well-known/mcp/server-card.json`, served by the Worker so template forks do not advertise it |
 | AI catalog (ARD) | `/.well-known/ai-catalog.json`, served by the Worker |
 | DNS-AID | `SVCB` record at `_index._agents.vkrishna04.me`, set in the Cloudflare dashboard zone, not in this repo. DNSSEC validated. |
 
-The scan still reported DNS-AID missing right after the record was added, because
-the resolver had cached the earlier "no such record" answer. Re-run it after an hour.
+Connect a client to the MCP server:
+
+```
+claude mcp add --transport http portfolio https://vkrishna04.me/mcp
+```
+
+Right after the record was added the scan still reported DNS-AID missing. It asks
+Cloudflare's 1.1.1.1, which was still returning a cached "no such record" answer
+while Google's resolver already returned the signed record.
+
+## Said not to exist
+
+Served by `worker/index.js`. The scanner still counts the 404 answers as not
+found, which is accurate.
+
+| Item | Answer |
+| --- | --- |
+| `/auth.md` | 200, no accounts or tokens, and lists what is not offered |
+| OAuth Protected Resource | 200 metadata with no authorization servers |
+| Web Bot Auth | 200, empty key list |
+| OAuth / OIDC discovery, A2A, Poppy, UCP, ACP, any other unknown `/.well-known/` path | 404 with `{"supported": false}` and a reason |
+| x402, AP2 | No file of their own, named in `/auth.md` |
+
+A 200 discovery document for OAuth or A2A would send clients to endpoints that
+do not exist.
 
 ## Project subdomains
 
-Content Signals and `llms.txt` (where the site had none) are committed for 19
-project repos but **not pushed**. Patches are in `.git/agent-readiness-patches/`
-of this checkout.
+Content Signals and `llms.txt` (where the site had none) were pushed to 18
+project repos on 2026-12-11.
 
-- Gawah: the commit is on `life/nice-nightingale-784649`, not `main`. Needs a
-  decision before pushing.
-- Chronos-Ledger, CogniGate, EquiLens: a push to `main` also publishes Docker images.
+- Gawah: not pushed, on the owner's instruction. Its commit is on
+  `life/nice-nightingale-784649`, patch in `.git/agent-readiness-patches/`.
 - `pensive.vkrishna04.me` serves a placeholder, and its `llms.txt` says so.
-- `pilot.vkrishna04.me` returned 530 and `audio.vkrishna04.me` returned 404 at `/`.
-  Neither was changed.
-
-## Not published: nothing real to describe
-
-| Item | What would have to exist first |
-| --- | --- |
-| OAuth / OIDC discovery | An authorization server and an API that needs it |
-| OAuth Protected Resource | A protected API. Everything here is public. |
-| Auth.md | Agent registration. There are no accounts. |
-| A2A Agent Card | A running A2A agent |
-| Web Bot Auth | This site sending bot requests of its own |
-| ACP, AP2, MPP, UCP, x402 | Something for sale |
-| Personal Agent Protocol | Not done. The scanner lists it as informational only. |
+- `pilot.vkrishna04.me` and `audio.vkrishna04.me` were closed on 2026-12-11 at
+  the owner's request (DNS records removed).
 
 ## Related, outside the scan
 
