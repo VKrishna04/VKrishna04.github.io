@@ -4,6 +4,18 @@
 // worker/index.js serves the same tools over MCP.
 export const TOOLS = [
 	{
+		name: "get_everything",
+		description:
+			'Everything on this portfolio in one call: profile, skills, experience, education, certifications, awards, publications, projects and contact links. Returns a formatted markdown document, or structured data with format "json".',
+		file: "portfolio.json",
+		inputSchema: {
+			type: "object",
+			properties: { format: { type: "string", enum: ["markdown", "json"] } },
+		},
+		select: ({ markdown, ...data }, { format } = {}) =>
+			format === "json" ? data : markdown,
+	},
+	{
 		name: "get_profile",
 		description:
 			"Bio, skills, experience and education of the person this portfolio belongs to.",
@@ -34,6 +46,9 @@ export const TOOLS = [
 	},
 ];
 
+export const asText = (result) =>
+	typeof result === "string" ? result : JSON.stringify(result);
+
 export function registerWebMcpTools() {
 	const modelContext = document.modelContext || navigator.modelContext;
 	if (!modelContext?.registerTool) return;
@@ -48,7 +63,7 @@ export function registerWebMcpTools() {
 				if (!response.ok) throw new Error(`/api/${file}: ${response.status}`);
 				const data = await response.json();
 				const result = select ? select(data, input) : data;
-				return { content: [{ type: "text", text: JSON.stringify(result) }] };
+				return { content: [{ type: "text", text: asText(result) }] };
 			},
 		});
 		// Older builds return nothing, newer ones a promise.

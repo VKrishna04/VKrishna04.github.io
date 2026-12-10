@@ -1,15 +1,30 @@
 // The static site plus what only a server can do: markdown for clients that
-// send Accept: text/markdown, a read-only MCP server at /mcp, and the two
-// files that advertise it. Which paths reach this at all is run_worker_first
-// in wrangler*.toml.
+// send Accept: text/markdown, a read-only MCP server at /mcp, the files that
+// advertise it, and plain answers for the agent protocols this site does not
+// have. Which paths reach this at all is run_worker_first in wrangler*.toml.
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server"
 import * as z from "zod/v4"
 import { ATTRIBUTION } from "../src/utils/attribution.js"
-import { TOOLS } from "../src/webmcp.js"
+import { asText, TOOLS } from "../src/webmcp.js"
 
 const SERVER = { name: "portfolio-data", version: "1.0.0" }
 const DESCRIPTION = `Read-only portfolio data. ${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}`
 const CARD_PATH = "/.well-known/mcp/server-card.json"
+
+// Paths agents probe for things this site does not have. Without these they get
+// the app's index.html with a 200, which reads as neither yes nor no.
+const NO_LOGIN = "This site has no login, accounts or authorization server."
+const NO_A2A = "This site runs no A2A agent. It has a read-only MCP server at /mcp."
+const NO_PAYMENTS = "This site sells nothing and takes no payments."
+const NOT_SUPPORTED = {
+	"/.well-known/openid-configuration": NO_LOGIN,
+	"/.well-known/oauth-authorization-server": NO_LOGIN,
+	"/.well-known/agent-card.json": NO_A2A,
+	"/.well-known/agent.json": NO_A2A,
+	"/.well-known/poppy.json": "This site has no personal agent.",
+	"/.well-known/ucp": NO_PAYMENTS,
+	"/.well-known/acp.json": NO_PAYMENTS,
+}
 
 export default {
 	async fetch(request, env) {
@@ -19,6 +34,37 @@ export default {
 		if (url.pathname === CARD_PATH) return publicJson(serverCard(url.origin))
 		if (url.pathname === "/.well-known/ai-catalog.json") {
 			return publicJson(aiCatalog(url))
+		}
+		if (url.pathname === "/auth.md") return authMd(url.origin)
+		if (url.pathname === "/openapi.json") {
+			return Response.redirect(`${url.origin}/api/openapi.json`, 302)
+		}
+		// RFC 9728, with no authorization_servers because there are none.
+		if (url.pathname === "/.well-known/oauth-protected-resource") {
+			return publicJson({
+				resource: url.origin,
+				resource_name: "Public portfolio data, no token needed",
+				resource_documentation: `${url.origin}/auth.md`,
+			})
+		}
+		// Web Bot Auth: the site sends no bot requests, so it has no signing keys.
+		if (url.pathname === "/.well-known/http-message-signatures-directory") {
+			return publicJson(
+				{ keys: [] },
+				{
+					"Content-Type": "application/http-message-signatures-directory+json",
+				}
+			)
+		}
+		if (Object.hasOwn(NOT_SUPPORTED, url.pathname)) {
+			return notSupported(url.origin, NOT_SUPPORTED[url.pathname])
+		}
+		if (url.pathname.startsWith("/.well-known/")) {
+			const file = await env.ASSETS.fetch(request)
+			// A missing file comes back as the app's index.html with a 200.
+			const type = file.headers.get("Content-Type") || ""
+			if (!type.includes("text/html")) return file
+			return notSupported(url.origin, "Nothing is published at this path.")
 		}
 
 		const accept = request.headers.get("Accept") || ""
@@ -48,20 +94,22 @@ function mcp(env, url) {
 	return createMcpHandler(() => {
 		const server = new McpServer(SERVER, { instructions: DESCRIPTION })
 		for (const { name, description, file, select, inputSchema } of TOOLS) {
+			// Every argument is an optional string, sometimes from a fixed set.
+			const args = Object.entries(inputSchema?.properties || {}).map(
+				([key, p]) => [key, (p.enum ? z.enum(p.enum) : z.string()).optional()]
+			)
 			server.registerTool(
 				name,
 				{
 					description,
-					inputSchema: z.object(
-						inputSchema ? { query: z.string().optional() } : {}
-					),
+					inputSchema: z.object(Object.fromEntries(args)),
 					annotations: { readOnlyHint: true },
 				},
 				async (input) => {
 					const response = await env.ASSETS.fetch(new URL(`/api/${file}`, url))
 					const data = await response.json()
 					const result = select ? select(data, input) : data
-					return { content: [{ type: "text", text: JSON.stringify(result) }] }
+					return { content: [{ type: "text", text: asText(result) }] }
 				}
 			)
 		}
@@ -69,9 +117,42 @@ function mcp(env, url) {
 	})
 }
 
-function publicJson(body) {
+function publicJson(body, headers = {}, status = 200) {
 	return Response.json(body, {
-		headers: { "Access-Control-Allow-Origin": "*" },
+		status,
+		headers: { "Access-Control-Allow-Origin": "*", ...headers },
+	})
+}
+
+function notSupported(origin, reason) {
+	const body = { supported: false, reason, see: `${origin}/auth.md` }
+	return publicJson(body, {}, 404)
+}
+
+function authMd(origin) {
+	const text = `# Authentication
+
+None. Everything on this site is public and read-only. There are no accounts,
+API keys, tokens or OAuth, and there is nothing to register for.
+
+- MCP server (streamable HTTP, no token): ${origin}/mcp
+- JSON files: ${origin}/api/openapi.json
+
+## Not offered
+
+- OAuth or OpenID Connect: ${NO_LOGIN}
+- Payments (x402, MPP, UCP, ACP, AP2): ${NO_PAYMENTS}
+- A2A: ${NO_A2A}
+- Web Bot Auth: the site sends no signed bot requests, so its key list is empty.
+
+---
+${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}
+`
+	return new Response(text, {
+		headers: {
+			"Content-Type": "text/markdown; charset=utf-8",
+			"Access-Control-Allow-Origin": "*",
+		},
 	})
 }
 

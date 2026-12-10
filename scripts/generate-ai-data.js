@@ -167,10 +167,7 @@ const portfolio = {
   projects: portfolioProjects,
   _attribution: CREDIT,
 }
-fs.writeFileSync(
-  path.join(OUT, "portfolio.json"),
-  JSON.stringify(portfolio, null, 2)
-)
+// Written further down, once the contact links and markdown exist.
 
 // --- projects.json ---
 const projectsOut = {
@@ -237,7 +234,6 @@ fs.writeFileSync(
   )
 )
 
-// --- llms.txt ---
 const section = (title, body) => (body ? `\n## ${title}\n${body}\n` : "")
 
 const experienceMd = experience
@@ -261,6 +257,125 @@ const educationMd = education
   })
   .join("\n\n")
 
+// --- portfolio.json ---
+// Everything the site shows, in one file: as fields, and as one markdown
+// document in `markdown`. The get_everything MCP tool serves both. A resume
+// section left out of sectionOrder is hidden on the page, so it is left out here.
+const shown = (key) =>
+  !resume?.sectionOrder || resume.sectionOrder.includes(key)
+    ? resume?.[key] || []
+    : []
+const pick = (key, fields) =>
+  shown(key).map((entry) =>
+    Object.fromEntries(
+      fields.filter((f) => entry[f]).map((f) => [f, entry[f]])
+    )
+  )
+portfolio.certifications = pick("certifications", [
+  "name", "issuer", "issueDate", "expiryDate", "credentialId",
+  "verificationUrl", "certificateUrl",
+])
+portfolio.awards = pick("awards", [
+  "name", "organization", "date", "location", "rewardAmount", "description",
+  "verificationUrl", "certificateUrl",
+])
+portfolio.publications = pick("publications", [
+  "title", "type", "publisher", "date", "authors", "doi", "url", "description",
+])
+portfolio.volunteerExperience = pick("volunteerExperience", [
+  "role", "organization", "period", "description",
+])
+portfolio.languages = pick("languages", ["name", "proficiency"])
+portfolio.contact.links = contactLinks.map((p) => ({
+  label: p.label || p.name,
+  url: p.url,
+}))
+
+const bullets = (items) => items.map((i) => `- ${i}`).join("\n")
+const join = (...parts) => parts.filter(Boolean).join(", ")
+const linkOf = (e) => e.url || e.verificationUrl || e.certificateUrl || ""
+
+portfolio.markdown = [
+  `# ${portfolio.owner.name}`,
+  join(portfolio.owner.title, home?.location?.text),
+  `\n${bioText}`,
+  section(
+    "Skills",
+    bullets(
+      (about?.skills || []).map(
+        (c) => `${c.category}: ${(c.items || []).map((s) => s?.name || s).join(", ")}`
+      )
+    )
+  ),
+  section("Experience", experienceMd),
+  section("Education", educationMd),
+  section(
+    "Certifications",
+    bullets(
+      portfolio.certifications.map((c) =>
+        join(c.name, c.issuer, c.issueDate, linkOf(c))
+      )
+    )
+  ),
+  section(
+    "Awards",
+    bullets(
+      portfolio.awards.map((a) =>
+        join(a.name, a.organization, a.date, linkOf(a))
+      )
+    )
+  ),
+  section(
+    "Publications",
+    bullets(
+      portfolio.publications.map((p) =>
+        join(p.title, p.publisher, p.date, linkOf(p))
+      )
+    )
+  ),
+  section(
+    "Volunteering",
+    bullets(
+      portfolio.volunteerExperience.map((v) =>
+        join(v.role, v.organization, v.period)
+      )
+    )
+  ),
+  section(
+    "Languages",
+    bullets(portfolio.languages.map((l) => join(l.name, l.proficiency)))
+  ),
+  section(
+    `Projects (${portfolioProjects.length})`,
+    portfolioProjects
+      .map((p) =>
+        [
+          `### ${p.name}`,
+          p.description,
+          p.technologies.length && `Technologies: ${p.technologies.join(", ")}`,
+          p.githubUrl && `Code: ${p.githubUrl}`,
+          p.liveUrl && `Live: ${p.liveUrl}`,
+        ]
+          .filter(Boolean)
+          .join("\n")
+      )
+      .join("\n\n")
+  ),
+  section(
+    "Contact",
+    bullets(portfolio.contact.links.map((l) => `${l.label}: ${l.url}`))
+  ),
+  `\n---\n${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}`,
+]
+  .filter(Boolean)
+  .join("\n")
+
+fs.writeFileSync(
+  path.join(OUT, "portfolio.json"),
+  JSON.stringify(portfolio, null, 2)
+)
+
+// --- llms.txt ---
 const llmsTxt = `# ${home?.name || "Portfolio"} — AI Context
 
 ## About

@@ -10,7 +10,7 @@ not_found_handling = "single-page-application"
 html_handling = "drop-trailing-slash"
 binding = "ASSETS"
 # only these paths reach the Worker; every other file is served directly
-run_worker_first = ["/", "/about", "/projects", "/projects/*", "/resume", "/contact", "/mcp", "/.well-known/mcp/server-card.json", "/.well-known/ai-catalog.json"]
+run_worker_first = ["/", "/about", "/projects", "/projects/*", "/resume", "/contact", "/mcp", "/.well-known/*", "/auth.md", "/openapi.json"]
 
 [build]
 command = "npm run build"
