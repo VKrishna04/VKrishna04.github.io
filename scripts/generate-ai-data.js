@@ -10,6 +10,7 @@
 
 import fs from "fs"
 import path from "path"
+import { createHash } from "crypto"
 import { fileURLToPath } from "url"
 import { resolveDerivedValues } from "../src/utils/awards.js"
 import { ATTRIBUTION } from "../src/utils/attribution.js"
@@ -314,6 +315,67 @@ fs.writeFileSync(
   )
 )
 
+// --- .well-known/api-catalog (RFC 9727) and agent-skills index ---
+// Both need absolute URLs, so a site with no canonical address skips them.
+if (SITE) {
+  const wellKnown = path.join(__dirname, "..", "public", ".well-known")
+
+  fs.writeFileSync(
+    path.join(wellKnown, "api-catalog"),
+    JSON.stringify(
+      {
+        linkset: ["portfolio", "projects", "about", "contact"].map((name) => ({
+          anchor: `${SITE}/api/${name}.json`,
+          "service-doc": [{ href: `${SITE}/llms.txt`, type: "text/plain" }],
+        })),
+      },
+      null,
+      2
+    )
+  )
+
+  const skillDescription = `Look up ${home?.name || "the site owner"}'s projects, skills, experience and contact links from this site's JSON files.`
+  const skill = `---
+name: portfolio-data
+description: ${skillDescription}
+---
+
+# Portfolio data
+
+Static JSON, rebuilt on every deploy. No authentication, GET only.
+
+- ${SITE}/api/about.json : bio, skills, experience, education
+- ${SITE}/api/projects.json : projects with descriptions, technologies and links
+- ${SITE}/api/contact.json : profile and contact links
+- ${SITE}/api/portfolio.json : all of the above in one file
+- ${SITE}/llms.txt : plain-text summary
+
+${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}
+`
+  const skillDir = path.join(wellKnown, "agent-skills", "portfolio-data")
+  fs.mkdirSync(skillDir, { recursive: true })
+  fs.writeFileSync(path.join(skillDir, "SKILL.md"), skill)
+  fs.writeFileSync(
+    path.join(wellKnown, "agent-skills", "index.json"),
+    JSON.stringify(
+      {
+        $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+        skills: [
+          {
+            name: "portfolio-data",
+            type: "skill-md",
+            description: skillDescription,
+            url: `${SITE}/.well-known/agent-skills/portfolio-data/SKILL.md`,
+            digest: `sha256:${createHash("sha256").update(skill).digest("hex")}`,
+          },
+        ],
+      },
+      null,
+      2
+    )
+  )
+}
+
 console.log(
-  "✓ Generated: llms.txt, humans.txt, api/portfolio.json, api/projects.json, api/about.json, api/contact.json, .well-known/ai-plugin.json"
+  "✓ Generated: llms.txt, humans.txt, api/*.json, .well-known/ (ai-plugin.json, api-catalog, agent-skills)"
 )

@@ -2,6 +2,7 @@
 # Build your own: https://github.com/Life-Experimentalist/portfolio-creator
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://vkrishna04.me/sitemap.xml

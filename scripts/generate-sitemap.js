@@ -144,6 +144,8 @@ function writeRobots(settings, base) {
 		`# Build your own: ${ATTRIBUTION.generator}`,
 		"",
 		"User-agent: *",
+		// contentsignals.org: what a crawler may do with the content once fetched.
+		`Content-Signal: search=${allowSearch ? "yes" : "no"}, ai-input=${allowAi ? "yes" : "no"}, ai-train=${allowAi ? "yes" : "no"}`,
 		allowSearch ? "Allow: /" : "Disallow: /",
 	]
 

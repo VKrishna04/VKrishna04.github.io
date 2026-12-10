@@ -29,6 +29,10 @@ import { registerServiceWorker } from "./registerSW.js";
 
 registerServiceWorker();
 
+import { registerWebMcpTools } from "./webmcp.js";
+
+registerWebMcpTools();
+
 ReactDOM.createRoot(document.getElementById("root")).render(
 	<React.StrictMode>
 		<App />

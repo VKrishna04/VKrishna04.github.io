@@ -1,0 +1,40 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://vkrishna04.me/api/portfolio.json",
+      "service-doc": [
+        {
+          "href": "https://vkrishna04.me/llms.txt",
+          "type": "text/plain"
+        }
+      ]
+    },
+    {
+      "anchor": "https://vkrishna04.me/api/projects.json",
+      "service-doc": [
+        {
+          "href": "https://vkrishna04.me/llms.txt",
+          "type": "text/plain"
+        }
+      ]
+    },
+    {
+      "anchor": "https://vkrishna04.me/api/about.json",
+      "service-doc": [
+        {
+          "href": "https://vkrishna04.me/llms.txt",
+          "type": "text/plain"
+        }
+      ]
+    },
+    {
+      "anchor": "https://vkrishna04.me/api/contact.json",
+      "service-doc": [
+        {
+          "href": "https://vkrishna04.me/llms.txt",
+          "type": "text/plain"
+        }
+      ]
+    }
+  ]
+}
