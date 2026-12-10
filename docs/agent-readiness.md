@@ -40,7 +40,9 @@ while Google's resolver already returned the signed record.
 
 Served by `worker/index.js`. The scanner still counts the 404 answers as not
 found, which is accurate: on 2026-12-11 the site scored level 5 (Agent-Native),
-with OAuth discovery, A2A and Poppy the only fails.
+with OAuth discovery, A2A, Poppy and auth.md the only fails. auth.md is served
+but fails because that check wants an agent registration flow, which does not
+exist here.
 
 | Item | Answer |
 | --- | --- |
