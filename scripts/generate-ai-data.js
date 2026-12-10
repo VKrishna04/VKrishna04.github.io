@@ -218,7 +218,10 @@ fs.writeFileSync(
 )
 
 // --- contact.json ---
-const buttons = home?.buttons || []
+// Same default view as the contact page: personal profiles stay behind its toggle.
+const contactLinks = (settings.social?.platforms || []).filter(
+  (p) => p.enabled !== false && p.showInContact && p.audience !== "personal"
+)
 fs.writeFileSync(
   path.join(OUT, "contact.json"),
   JSON.stringify(
@@ -227,7 +230,7 @@ fs.writeFileSync(
       github: `https://github.com/${github?.username || ""}`,
       website: SITE,
       _attribution: CREDIT,
-      links: buttons.map((b) => ({ label: b.text || b.label || "", url: b.href || b.url || "" })),
+      links: contactLinks.map((p) => ({ label: p.label || p.name, url: p.url })),
     },
     null,
     2
@@ -333,9 +336,7 @@ writeMd(
   `# Resume: ${home?.name || ""}\n${section("Experience", experienceMd)}${section("Education", educationMd)}`
 )
 
-const contactLines = (settings.social?.platforms || [])
-  .filter((p) => p.enabled !== false && p.showInContact)
-  .map((p) => `- [${p.label || p.name}](${p.url})`)
+const contactLines = contactLinks.map((p) => `- [${p.label || p.name}](${p.url})`)
 writeMd("contact", `# Contact ${home?.name || ""}\n\n${lines(contactLines)}`)
 
 const listed = readData("index.json")?.projects || []
@@ -444,6 +445,7 @@ if (SITE) {
         },
         servers: [{ url: SITE }],
         paths,
+        _attribution: CREDIT,
       },
       null,
       2
