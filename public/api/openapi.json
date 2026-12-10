@@ -1,0 +1,185 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Krishna GSVV data",
+    "version": "1.0.0",
+    "description": "Static JSON, rebuilt on every deploy. No authentication. Designed & built by Krishna GSVV - https://github.com/VKrishna04/VKrishna04.github.io"
+  },
+  "servers": [
+    {
+      "url": "https://vkrishna04.me"
+    }
+  ],
+  "paths": {
+    "/api/portfolio.json": {
+      "get": {
+        "operationId": "get_portfolio",
+        "summary": "Everything below in one file",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": "object"
+                    },
+                    "skills": {
+                      "type": "array"
+                    },
+                    "experience": {
+                      "type": "array"
+                    },
+                    "education": {
+                      "type": "array"
+                    },
+                    "stats": {
+                      "type": "array"
+                    },
+                    "contact": {
+                      "type": "object"
+                    },
+                    "projects": {
+                      "type": "array"
+                    },
+                    "_attribution": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects.json": {
+      "get": {
+        "operationId": "get_projects",
+        "summary": "Projects with descriptions, technologies and links",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "_attribution": {
+                      "type": "object"
+                    },
+                    "projects": {
+                      "type": "array"
+                    },
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "plain": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/about.json": {
+      "get": {
+        "operationId": "get_about",
+        "summary": "Bio, skills, experience and education",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": "string"
+                    },
+                    "location": {
+                      "type": "object"
+                    },
+                    "skills": {
+                      "type": "array"
+                    },
+                    "experience": {
+                      "type": "array"
+                    },
+                    "education": {
+                      "type": "array"
+                    },
+                    "stats": {
+                      "type": "array"
+                    },
+                    "_attribution": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contact.json": {
+      "get": {
+        "operationId": "get_contact",
+        "summary": "Profile and contact links",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "generatedAt": {
+                      "type": "string"
+                    },
+                    "github": {
+                      "type": "string"
+                    },
+                    "website": {
+                      "type": "string"
+                    },
+                    "_attribution": {
+                      "type": "object"
+                    },
+                    "links": {
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

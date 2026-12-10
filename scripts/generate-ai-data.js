@@ -397,12 +397,68 @@ fs.writeFileSync(
 if (SITE) {
   const wellKnown = path.join(__dirname, "..", "public", ".well-known")
 
+  // The OpenAPI description of the four files. Field names and types are read
+  // from what was just written, so it cannot drift from them.
+  const endpoints = {
+    portfolio: "Everything below in one file",
+    projects: "Projects with descriptions, technologies and links",
+    about: "Bio, skills, experience and education",
+    contact: "Profile and contact links",
+  }
+  const typeOf = (value) => (Array.isArray(value) ? "array" : typeof value)
+  const paths = Object.fromEntries(
+    Object.entries(endpoints).map(([name, summary]) => {
+      const data = JSON.parse(
+        fs.readFileSync(path.join(OUT, `${name}.json`), "utf8")
+      )
+      const properties = Object.fromEntries(
+        Object.entries(data).map(([key, value]) => [key, { type: typeOf(value) }])
+      )
+      const schema = { type: "object", properties }
+      return [
+        `/api/${name}.json`,
+        {
+          get: {
+            operationId: `get_${name}`,
+            summary,
+            responses: {
+              200: {
+                description: "OK",
+                content: { "application/json": { schema } },
+              },
+            },
+          },
+        },
+      ]
+    })
+  )
+  fs.writeFileSync(
+    path.join(OUT, "openapi.json"),
+    JSON.stringify(
+      {
+        openapi: "3.1.0",
+        info: {
+          title: `${home?.name || "Portfolio"} data`,
+          version: "1.0.0",
+          description: `Static JSON, rebuilt on every deploy. No authentication. ${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}`,
+        },
+        servers: [{ url: SITE }],
+        paths,
+      },
+      null,
+      2
+    )
+  )
+
   fs.writeFileSync(
     path.join(wellKnown, "api-catalog"),
     JSON.stringify(
       {
         linkset: ["portfolio", "projects", "about", "contact"].map((name) => ({
           anchor: `${SITE}/api/${name}.json`,
+          "service-desc": [
+            { href: `${SITE}/api/openapi.json`, type: "application/json" },
+          ],
           "service-doc": [{ href: `${SITE}/llms.txt`, type: "text/plain" }],
         })),
       },

@@ -2,6 +2,12 @@
   "linkset": [
     {
       "anchor": "https://vkrishna04.me/api/portfolio.json",
+      "service-desc": [
+        {
+          "href": "https://vkrishna04.me/api/openapi.json",
+          "type": "application/json"
+        }
+      ],
       "service-doc": [
         {
           "href": "https://vkrishna04.me/llms.txt",
@@ -11,6 +17,12 @@
     },
     {
       "anchor": "https://vkrishna04.me/api/projects.json",
+      "service-desc": [
+        {
+          "href": "https://vkrishna04.me/api/openapi.json",
+          "type": "application/json"
+        }
+      ],
       "service-doc": [
         {
           "href": "https://vkrishna04.me/llms.txt",
@@ -20,6 +32,12 @@
     },
     {
       "anchor": "https://vkrishna04.me/api/about.json",
+      "service-desc": [
+        {
+          "href": "https://vkrishna04.me/api/openapi.json",
+          "type": "application/json"
+        }
+      ],
       "service-doc": [
         {
           "href": "https://vkrishna04.me/llms.txt",
@@ -29,6 +47,12 @@
     },
     {
       "anchor": "https://vkrishna04.me/api/contact.json",
+      "service-desc": [
+        {
+          "href": "https://vkrishna04.me/api/openapi.json",
+          "type": "application/json"
+        }
+      ],
       "service-doc": [
         {
           "href": "https://vkrishna04.me/llms.txt",
