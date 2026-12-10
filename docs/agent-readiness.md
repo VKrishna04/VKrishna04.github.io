@@ -39,7 +39,8 @@ while Google's resolver already returned the signed record.
 ## Said not to exist
 
 Served by `worker/index.js`. The scanner still counts the 404 answers as not
-found, which is accurate.
+found, which is accurate: on 2026-12-11 the site scored level 5 (Agent-Native),
+with OAuth discovery, A2A and Poppy the only fails.
 
 | Item | Answer |
 | --- | --- |

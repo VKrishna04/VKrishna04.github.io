@@ -130,7 +130,7 @@ function notSupported(origin, reason) {
 }
 
 function authMd(origin) {
-	const text = `# Authentication
+	const text = `# auth.md
 
 None. Everything on this site is public and read-only. There are no accounts,
 API keys, tokens or OAuth, and there is nothing to register for.
