@@ -36,6 +36,7 @@ import {
 	CodeBracketIcon,
 	PlayIcon,
 } from "@heroicons/react/24/outline"
+import { fetchBakedRepos } from "../utils/bakedRepos"
 import { applyPageMeta } from "../utils/pageMeta"
 import ProjectGallery from "../components/ProjectGallery"
 import UnifiedIcon from "../components/UnifiedIcon"
@@ -70,9 +71,8 @@ const ProjectReadme = lazy(() => import("../components/ProjectReadme"))
  * every project — leaves the portfolio's own styling in charge.
  */
 const THEME_BACKGROUNDS = {
-	// Plain black: a project page is mostly long-form README text, and the old
-	// purple mid-stop sat directly behind the body copy.
-	default: "bg-black",
+	// None of its own: the page shows the site's shared backdrop.
+	default: "",
 	aurora: "bg-gradient-to-br from-slate-900 via-emerald-900 to-slate-900",
 	ember: "bg-gradient-to-br from-slate-900 via-orange-900 to-slate-900",
 	ocean: "bg-gradient-to-br from-slate-900 via-sky-900 to-slate-900",
@@ -137,6 +137,22 @@ const safeUrl = (url) => {
 	} catch {
 		return null
 	}
+}
+
+// Cut at a word boundary, so a description never ends half way through a word.
+const clip = (text, max = 155) => {
+	if (text.length <= max) return text
+	const cut = text.slice(0, max + 1)
+	return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s.,;:-]+$/, "")}...`
+}
+
+// Taglines alone are short for a search snippet, so the start of the summary
+// follows unless the tagline already fills it.
+const describe = ({ tagline = "", summary = "" }) => {
+	const lead = tagline.trim()
+	const rest = summary.replace(/\s+/g, " ").trim()
+	if (!lead || !rest || lead.length >= 110) return clip(lead || rest)
+	return clip(`${/[.!?]$/.test(lead) ? lead : `${lead}.`} ${rest}`)
 }
 
 function formatPeriod(period) {
@@ -263,7 +279,7 @@ function Section({ section }) {
 
 function NotFoundProject({ slug }) {
 	return (
-		<div className="min-h-screen bg-black pt-20">
+		<div className="min-h-screen pt-20">
 			<div className="max-w-3xl mx-auto px-4 py-24 text-center">
 				<h1 className="text-3xl font-bold text-white mb-4">
 					No project called &ldquo;{slug}&rdquo;
@@ -420,66 +436,96 @@ const ProjectDetail = () => {
 	useEffect(() => {
 		if (!project) return
 		let cancelled = false
-		const applyHead = (settings) => {
+		const applyHead = ([settings, repos]) => {
 			if (cancelled) return
 			const SITE = getSiteUrl(settings)
 			setSiteUrl(SITE)
 			const ownerName = getOwnerName(settings)
-		const url = `${SITE}/projects/${project.slug}`
-		const kind =
-			project.visibility === "private" ? "a private project" : "an open-source project"
-		const description =
-			project.seo?.description ||
-			project.tagline ||
-			project.summary ||
-			(ownerName
-				? `${project.name} — ${kind} by ${ownerName}.`
-				: `${project.name} — ${kind}.`)
-		const title =
-			project.seo?.title ||
-			(ownerName
-				? `${project.name} — Project by ${ownerName}`
-				: `${project.name} — Project`)
+			const url = `${SITE}/projects/${project.slug}`
+			const kind =
+				project.visibility === "private"
+					? "a private project"
+					: "an open-source project"
+			const description =
+				project.seo?.description ||
+				describe(project) ||
+				(ownerName
+					? `${project.name}: ${kind} by ${ownerName}.`
+					: `${project.name}: ${kind}.`)
+			const title =
+				project.seo?.title ||
+				(ownerName
+					? `${project.name} — Project by ${ownerName}`
+					: `${project.name} — Project`)
+			// scripts/prerender.js draws a card per project at /og/<slug>.png.
+			const image =
+				project.seo?.image ||
+				project.media?.cover ||
+				(SITE ? `${SITE}/og/${project.slug}.png` : undefined)
+			// The repository's last push. No match, no date.
+			const pushed = repos?.find(
+				(r) => r.full_name?.toLowerCase() === project.repo?.toLowerCase()
+			)?.pushed_at
+			const crumbs = [
+				["Home", `${SITE}/`],
+				["Projects", `${SITE}/projects`],
+				[project.name, url],
+			]
 
-		applyPageMeta({
-			title,
-			description,
-			url,
-			image: project.seo?.image || project.media?.cover || undefined,
-			jsonLd: {
-				"@context": "https://schema.org",
-				"@type": "SoftwareSourceCode",
-				name: project.name,
+			applyPageMeta({
+				title,
 				description,
 				url,
-				// The project's own website, so both pages are read as one thing.
-				sameAs: safeUrl(project.links?.live) || undefined,
-				codeRepository: project.links?.repo || undefined,
-				programmingLanguage: project.technologies || undefined,
-				keywords: (project.tags || []).join(", ") || undefined,
-				dateCreated: project.period?.start || undefined,
-				image: project.seo?.image || project.media?.cover || undefined,
-				author: ownerName
-					? {
-							"@type": "Person",
-							"@id": `${SITE}/#person`,
-							name: ownerName,
-							url: SITE,
-						}
-					: undefined,
-				isPartOf: {
-					"@type": "CollectionPage",
-					name: "Projects",
-					url: `${SITE}/projects`,
+				image,
+				type: "article",
+				jsonLd: {
+					"@context": "https://schema.org",
+					"@graph": [
+						{
+							"@type": "SoftwareSourceCode",
+							name: project.name,
+							description,
+							url,
+							// The project's own website, so both pages are read as one thing.
+							sameAs: safeUrl(project.links?.live) || undefined,
+							codeRepository: project.links?.repo || undefined,
+							programmingLanguage: project.technologies || undefined,
+							keywords: (project.tags || []).join(", ") || undefined,
+							dateCreated: project.period?.start || undefined,
+							dateModified: pushed || undefined,
+							image,
+							author: ownerName
+								? {
+										"@type": "Person",
+										"@id": `${SITE}/#person`,
+										name: ownerName,
+										url: SITE,
+									}
+								: undefined,
+							isPartOf: {
+								"@type": "CollectionPage",
+								name: "Projects",
+								url: `${SITE}/projects`,
+							},
+						},
+						{
+							"@type": "BreadcrumbList",
+							itemListElement: crumbs.map(([name, item], i) => ({
+								"@type": "ListItem",
+								position: i + 1,
+								name,
+								item,
+							})),
+						},
+					],
 				},
-			},
 			})
 		}
 		// The owner's name comes from settings; a portfolio with none simply
 		// omits the author rather than crediting somebody else.
-		fetchSettings()
-			.then(applyHead)
-			.catch(() => applyHead({}))
+		Promise.all([fetchSettings().catch(() => ({})), fetchBakedRepos()]).then(
+			applyHead
+		)
 		return () => {
 			cancelled = true
 		}
@@ -488,7 +534,7 @@ const ProjectDetail = () => {
 	if (missing) return <NotFoundProject slug={slug} />
 	if (!project) {
 		return (
-			<div className="min-h-screen bg-black pt-20">
+			<div className="min-h-screen pt-20">
 				<div className="max-w-4xl mx-auto px-4 py-24">
 					<div className="h-10 w-2/3 bg-white/[0.06] rounded-xl animate-pulse mb-6" />
 					<div className="h-4 w-full bg-white/[0.04] rounded-lg animate-pulse mb-3" />

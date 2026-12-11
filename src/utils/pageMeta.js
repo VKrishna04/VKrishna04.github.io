@@ -62,13 +62,23 @@ export const setRouteJsonLd = (payload) => {
 }
 
 // One call to set every head field a page needs. `image` is absolute.
-export const applyPageMeta = ({ title, description, url, image, jsonLd }) => {
+// `type` defaults to "website" so that leaving an article page resets it.
+export const applyPageMeta = ({
+	title,
+	description,
+	url,
+	image,
+	jsonLd,
+	type = "website",
+}) => {
 	if (title) document.title = title
 	setCanonical(url)
 	setMeta("name", "description", description)
 	setMeta("property", "og:title", title)
 	setMeta("property", "og:description", description)
 	setMeta("property", "og:url", url)
+	setMeta("property", "og:type", type)
+	setMeta("name", "twitter:url", url)
 	if (image) {
 		setMeta("property", "og:image", image)
 		setMeta("name", "twitter:image", image)

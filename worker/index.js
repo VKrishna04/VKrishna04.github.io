@@ -12,7 +12,7 @@ const DESCRIPTION = `Read-only portfolio data. ${ATTRIBUTION.credit} - ${ATTRIBU
 const CARD_PATH = "/.well-known/mcp/server-card.json"
 
 // Paths agents probe for things this site does not have. Without these they get
-// the app's index.html with a 200, which reads as neither yes nor no.
+// an HTML 404, which does not say why.
 const NO_LOGIN = "This site has no login, accounts or authorization server."
 const NO_A2A = "This site runs no A2A agent. It has a read-only MCP server at /mcp."
 const NO_PAYMENTS = "This site sells nothing and takes no payments."
@@ -26,10 +26,18 @@ const NOT_SUPPORTED = {
 	"/.well-known/acp.json": NO_PAYMENTS,
 }
 
+// Old addresses. Here and not in a _redirects file, which is not applied to
+// paths the Worker handles.
+const MOVED = { "/projects/cflair-counter": "/projects/viewflare" }
+
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url)
+		const path = url.pathname.replace(/\/$/, "")
 
+		if (Object.hasOwn(MOVED, path)) {
+			return Response.redirect(`${url.origin}${MOVED[path]}`, 301)
+		}
 		if (url.pathname === "/mcp") return mcp(env, url).fetch(request)
 		if (url.pathname === CARD_PATH) return publicJson(serverCard(url.origin))
 		if (url.pathname === "/.well-known/ai-catalog.json") {
@@ -61,7 +69,7 @@ export default {
 		}
 		if (url.pathname.startsWith("/.well-known/")) {
 			const file = await env.ASSETS.fetch(request)
-			// A missing file comes back as the app's index.html with a 200.
+			// A missing file comes back as the site's 404 page.
 			const type = file.headers.get("Content-Type") || ""
 			if (!type.includes("text/html")) return file
 			return notSupported(url.origin, "Nothing is published at this path.")
@@ -73,7 +81,7 @@ export default {
 			const md = await env.ASSETS.fetch(new URL(`/md${page}.md`, url), {
 				method: request.method,
 			})
-			// A missing file comes back as the app's index.html with a 200.
+			// A missing file comes back as the site's 404 page.
 			if (md.ok && !md.headers.get("Content-Type")?.includes("text/html")) {
 				return respond(md, "text/markdown; charset=utf-8")
 			}

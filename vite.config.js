@@ -88,6 +88,13 @@ export default defineConfig({
 				// react-vendor chunk (React stayed in the entry) because the
 				// entry itself depended on it synchronously.
 				manualChunks(id) {
+					// Rollup puts a shared runtime helper in whichever chunk
+					// claims it first. When that was mermaid, the entry imported
+					// from it and every page preloaded all of mermaid. These ids
+					// are virtual, so this has to come before the node_modules test.
+					if (/vite\/preload-helper|commonjsHelpers/.test(id)) {
+						return "react-vendor"
+					}
 					if (!id.includes("node_modules")) return
 					// Mermaid splits itself into a chunk per diagram type and
 					// lazily imports katex, d3, cytoscape and the rest. One

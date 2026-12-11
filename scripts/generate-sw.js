@@ -46,6 +46,8 @@ const SKIP_EXACT = new Set([
 	"social.jpg",
 	"favicon-1080x1080.jpg",
 	"sw.js",
+	// Only the server answers with it; offline navigations use the shell.
+	"404.html",
 ])
 
 /** Whole directories the app does not need to boot. */

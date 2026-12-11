@@ -94,10 +94,19 @@ function main() {
 		{ projects: [] }
 	)
 
+	// A project page changes when its repository does. The baked listing has
+	// that date; per-file git dates would not, since manifests are committed in
+	// bulk and CI clones are shallow.
+	const { repos = [] } = readJson(path.join(PUBLIC, "data", "github", "repos.json"), {})
+	const pushed = new Map(
+		repos.map((r) => [r.full_name?.toLowerCase(), r.pushed_at?.slice(0, 10)])
+	)
+
 	// A featured project is worth more crawl budget than a thin archive repo,
 	// and a page with real manifest content more than a settings-only stub.
 	const projects = (index.projects || []).map((p) => ({
 		path: `/projects/${p.slug}`,
+		lastmod: pushed.get(p.repo?.toLowerCase()),
 		changefreq: "monthly",
 		priority: p.featured ? "0.8" : p.source === "manifest" ? "0.7" : "0.5",
 	}))
@@ -107,7 +116,7 @@ function main() {
 		.map(
 			(u) =>
 				`\t<url>\n\t\t<loc>${base}${u.path}</loc>\n` +
-				`\t\t<lastmod>${lastmod}</lastmod>\n` +
+				`\t\t<lastmod>${u.lastmod || lastmod}</lastmod>\n` +
 				`\t\t<changefreq>${u.changefreq}</changefreq>\n` +
 				`\t\t<priority>${u.priority}</priority>\n\t</url>`
 		)

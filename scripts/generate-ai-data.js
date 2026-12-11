@@ -454,6 +454,34 @@ writeMd(
 const contactLines = contactLinks.map((p) => `- [${p.label || p.name}](${p.url})`)
 writeMd("contact", `# Contact ${home?.name || ""}\n\n${lines(contactLines)}`)
 
+// Only counts that are in the baked data, and only the ones above zero.
+const solved = (() => {
+  try {
+    return JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, "..", "public", "data", "codeledger.json"),
+        "utf8"
+      )
+    ).stats
+  } catch {
+    return null
+  }
+})()
+const counts = (entries) =>
+  lines(entries.filter(([, n]) => n > 0).map(([label, n]) => `- ${label}: ${n}`))
+writeMd(
+  "stats",
+  `# DSA Stats: ${home?.name || ""}\n${section(
+    "Problems solved",
+    counts([
+      ["Total", solved?.total],
+      ["Easy", solved?.easy],
+      ["Medium", solved?.medium],
+      ["Hard", solved?.hard],
+    ])
+  )}${section("By platform", counts(Object.entries(solved?.byPlatform || {})))}`
+)
+
 const listed = readData("index.json")?.projects || []
 const projectLines = listed.map(
   (p) => `- [${p.name}](${SITE}/projects/${p.slug}): ${p.tagline || p.summary || ""}`
