@@ -1,0 +1,74 @@
+{
+	"version": 1,
+	"components": [
+		{
+			"id": "root",
+			"component": "HeroScreen",
+			"background": { "@path": "/home/background" },
+			"animations": { "@path": "/home/animations" },
+			"children": [
+				"avatar",
+				"title",
+				"roles",
+				"intro",
+				"location",
+				"actions",
+				"socials"
+			],
+			"overlay": ["scroll"]
+		},
+		{
+			"id": "avatar",
+			"component": "Avatar",
+			"image": { "@path": "/home/profileImage" }
+		},
+		{
+			"id": "title",
+			"component": "HeroTitle",
+			"greeting": { "@path": "/home/greeting" },
+			"name": { "@path": "/home/name" },
+			"gradient": { "@path": "/home/nameGradient" }
+		},
+		{
+			"id": "roles",
+			"component": "Typewriter",
+			"strings": { "@path": "/home/typewriterStrings" },
+			"options": { "@path": "/home/animations/typewriterSettings" }
+		},
+		{
+			"id": "intro",
+			"component": "Text",
+			"variant": "lead",
+			"text": {
+				"@path": "/home/description",
+				"default": "Welcome to my portfolio!"
+			}
+		},
+		{
+			"id": "location",
+			"component": "Badge",
+			"visible": { "@path": "/home/location/show", "default": false },
+			"text": { "@path": "/home/location/text" },
+			"icon": { "@path": "/home/location/icon", "default": "" },
+			"city": { "@path": "/home/location/city", "default": "" },
+			"country": { "@path": "/home/location/country", "default": "" }
+		},
+		{
+			"id": "actions",
+			"component": "ButtonRow",
+			"buttons": { "@path": "/home/buttons" },
+			"copyData": { "@path": "/home/copyData" }
+		},
+		{
+			"id": "socials",
+			"component": "SocialLinks",
+			"platforms": { "@path": "/social/platforms" },
+			"filter": "showInHome"
+		},
+		{
+			"id": "scroll",
+			"component": "ScrollIndicator",
+			"visible": { "@path": "/home/showScrollIndicator", "default": true }
+		}
+	]
+}

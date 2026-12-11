@@ -1,0 +1,834 @@
+{
+  "_attribution": {
+    "builtBy": "Krishna GSVV",
+    "builtByUrl": "https://github.com/VKrishna04",
+    "sourceRepository": "https://github.com/VKrishna04/VKrishna04.github.io",
+    "generator": "https://github.com/Life-Experimentalist/portfolio-creator",
+    "license": "Apache-2.0",
+    "notice": "Attribution required by NOTICE under Apache License 2.0 section 4(d)."
+  },
+  "protocol": "a2ui",
+  "version": "1.0",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "home",
+        "catalogId": "https://vkrishna04.me/a2ui/catalog/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "home",
+        "components": [
+          {
+            "id": "root",
+            "component": "HeroScreen",
+            "background": {
+              "@path": "/home/background"
+            },
+            "animations": {
+              "@path": "/home/animations"
+            },
+            "children": [
+              "avatar",
+              "title",
+              "roles",
+              "intro",
+              "location",
+              "actions",
+              "socials"
+            ],
+            "overlay": [
+              "scroll"
+            ]
+          },
+          {
+            "id": "avatar",
+            "component": "Avatar",
+            "image": {
+              "@path": "/home/profileImage"
+            }
+          },
+          {
+            "id": "title",
+            "component": "HeroTitle",
+            "greeting": {
+              "@path": "/home/greeting"
+            },
+            "name": {
+              "@path": "/home/name"
+            },
+            "gradient": {
+              "@path": "/home/nameGradient"
+            }
+          },
+          {
+            "id": "roles",
+            "component": "Typewriter",
+            "strings": {
+              "@path": "/home/typewriterStrings"
+            },
+            "options": {
+              "@path": "/home/animations/typewriterSettings"
+            }
+          },
+          {
+            "id": "intro",
+            "component": "Text",
+            "variant": "lead",
+            "text": {
+              "@path": "/home/description",
+              "default": "Welcome to my portfolio!"
+            }
+          },
+          {
+            "id": "location",
+            "component": "Badge",
+            "visible": {
+              "@path": "/home/location/show",
+              "default": false
+            },
+            "text": {
+              "@path": "/home/location/text"
+            },
+            "icon": {
+              "@path": "/home/location/icon",
+              "default": ""
+            },
+            "city": {
+              "@path": "/home/location/city",
+              "default": ""
+            },
+            "country": {
+              "@path": "/home/location/country",
+              "default": ""
+            }
+          },
+          {
+            "id": "actions",
+            "component": "ButtonRow",
+            "buttons": {
+              "@path": "/home/buttons"
+            },
+            "copyData": {
+              "@path": "/home/copyData"
+            }
+          },
+          {
+            "id": "socials",
+            "component": "SocialLinks",
+            "platforms": {
+              "@path": "/social/platforms"
+            },
+            "filter": "showInHome"
+          },
+          {
+            "id": "scroll",
+            "component": "ScrollIndicator",
+            "visible": {
+              "@path": "/home/showScrollIndicator",
+              "default": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "home",
+        "path": "/",
+        "value": {
+          "_attribution": {
+            "builtBy": "Krishna GSVV",
+            "builtByUrl": "https://github.com/VKrishna04",
+            "sourceRepository": "https://github.com/VKrishna04/VKrishna04.github.io",
+            "generator": "https://github.com/Life-Experimentalist/portfolio-creator",
+            "license": "Apache-2.0",
+            "notice": "Attribution required by NOTICE under Apache License 2.0 section 4(d)."
+          },
+          "home": {
+            "animations": {
+              "typewriterSettings": {
+                "deleteSpeed": 50,
+                "delay": 100,
+                "autoStart": true,
+                "loop": true
+              },
+              "fadeInDuration": 0.6,
+              "staggerDelay": 0.1
+            },
+            "background": {
+              "type": "animated-network",
+              "enabled": true,
+              "particles": {
+                "count": 150,
+                "minParticles": 30,
+                "maxParticles": 400,
+                "size": 1,
+                "color": "#c770f0",
+                "speed": 1.25,
+                "glow": true,
+                "glowSize": 6,
+                "pulseIntensity": 0.3,
+                "pulseSpeed": 0.002,
+                "mouseInfluence": 120,
+                "mouseForce": 4,
+                "returnSpeed": 0.05,
+                "connections": {
+                  "enabled": true,
+                  "distance": 200,
+                  "color": "rgba(147, 51, 234, 0.2)",
+                  "width": 1.25,
+                  "maxOpacity": 0.5
+                }
+              },
+              "animation": {
+                "speed": 1,
+                "smoothness": 60
+              },
+              "gradient": {
+                "enabled": false,
+                "colors": [
+                  "rgba(15, 23, 42, 1)",
+                  "rgba(30, 41, 59, 0.8)",
+                  "rgba(51, 65, 85, 0.6)"
+                ],
+                "direction": "to bottom right"
+              }
+            },
+            "buttons": [
+              {
+                "text": "About Me",
+                "link": "/about",
+                "type": "outline",
+                "borderColor": "#a855f7",
+                "textColor": "rgb(192, 132, 252)",
+                "hoverBg": "#a855f7",
+                "hoverText": "#ffffff",
+                "icon": "ArrowDownIcon"
+              },
+              {
+                "text": "Resume",
+                "link": "/resume",
+                "type": "outline",
+                "borderColor": "#a855f7",
+                "textColor": "rgb(192, 132, 252)",
+                "hoverBg": "#a855f7",
+                "hoverText": "#ffffff",
+                "icon": "DocumentArrowDownIcon"
+              },
+              {
+                "text": "Projects",
+                "link": "/projects",
+                "type": "outline",
+                "borderColor": "#a855f7",
+                "textColor": "rgb(192, 132, 252)",
+                "hoverBg": "#a855f7",
+                "hoverText": "#ffffff",
+                "icon": "ArrowDownIcon"
+              }
+            ],
+            "copyData": {
+              "enabled": true,
+              "format": "markdown",
+              "label": "Copy All Data",
+              "copiedLabel": "Copied All Data",
+              "tooltip": "Copy this portfolio as text an AI can read",
+              "successDurationMs": 2200
+            },
+            "description": "Award-winning developer and AI researcher — I build full-stack apps, train ML models, and ship open-source tools. ₹3.55L in hackathon prizes and a growing library of projects that people actually use.",
+            "greeting": "Hi There! 👋🏻 I'm",
+            "location": {
+              "country": "India",
+              "icon": "📍",
+              "show": true,
+              "text": "📍 India · open to relocation"
+            },
+            "name": "Krishna GSVV",
+            "nameGradient": "linear-gradient(to right, #c770f0, #ec4999, #ef4444)",
+            "profileImage": {
+              "type": "github",
+              "devUsername": "VKrishna04",
+              "customUrl": "",
+              "altText": "Krishna GSVV",
+              "borderColor": "rgba(168, 85, 247, 0.3)",
+              "shadowColor": "rgba(168, 85, 247, 0.2)",
+              "note": "Set type to 'github' to use GitHub profile image, 'display' to use display.profileImage, or 'custom' to use customUrl. Colors support ANY CSS format: hex (#a855f7), rgb, rgba, hsl, named colors, or Tailwind classes (purple-500)"
+            },
+            "showScrollIndicator": true,
+            "typewriterStrings": [
+              "Full Stack Developer",
+              "AI Researcher",
+              "Hackathon Winner",
+              "Open Source Contributor"
+            ]
+          },
+          "social": {
+            "platforms": [
+              {
+                "name": "GitHub",
+                "key": "github",
+                "audience": "professional",
+                "icon": "FaGithub",
+                "url": "https://github.com/VKrishna04",
+                "label": "GitHub",
+                "description": "Check out my repositories and open source contributions",
+                "brandColor": "#ffffff",
+                "contactCardStyle": "detailed",
+                "color": "#ffffff",
+                "hoverColor": "rgb(209, 213, 219)",
+                "showInHome": true,
+                "showInFooter": true,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "FissionLife",
+                "key": "fissionlife",
+                "audience": "professional",
+                "icon": "FaGithub",
+                "url": "https://github.com/FissionLife",
+                "label": "FissionLife on GitHub",
+                "description": "Second GitHub account — newer experiments and work-in-progress repositories.",
+                "brandColor": "#ffffff",
+                "contactCardStyle": "detailed",
+                "color": "#ffffff",
+                "hoverColor": "rgb(209, 213, 219)",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "GitHub Org",
+                "key": "github",
+                "audience": "professional",
+                "icon": "SiGithubcopilot",
+                "url": "https://github.com/Life-Experimentalist",
+                "label": "GitHub Organization",
+                "description": "My organization where I store working projects",
+                "brandColor": "#ffffff",
+                "contactCardStyle": "detailed",
+                "color": "#ffffff",
+                "hoverColor": "rgb(209, 213, 219)",
+                "showInHome": true,
+                "showInFooter": true,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "LinkedIn",
+                "key": "linkedin",
+                "audience": "professional",
+                "icon": "FaLinkedin",
+                "url": "https://linkedin.com/in/vkrishna04",
+                "label": "LinkedIn",
+                "description": "Connect with me professionally and see my career journey",
+                "brandColor": "#0a66c2",
+                "contactCardStyle": "detailed",
+                "color": "#3b82f6",
+                "hoverColor": "rgb(96, 165, 250)",
+                "showInHome": true,
+                "showInFooter": true,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              },
+              {
+                "name": "Twitter",
+                "key": "twitter",
+                "audience": "personal",
+                "icon": "FaTwitter",
+                "url": "https://twitter.com/VKrishna04",
+                "label": "Twitter Profile",
+                "color": "#60a5fa",
+                "hoverColor": "rgb(147, 197, 253)",
+                "showInHome": true,
+                "showInFooter": true,
+                "showInContact": true,
+                "contactSection": 3,
+                "enabled": false
+              },
+              {
+                "name": "Instagram",
+                "key": "instagram",
+                "audience": "personal",
+                "icon": "FaInstagram",
+                "url": "https://instagram.com/vkrishna04",
+                "label": "Instagram",
+                "description": "Personal snapshots, design ideas, and everyday build moments.",
+                "brandColor": "#e1306c",
+                "contactCardStyle": "tile",
+                "color": "#ec4899",
+                "hoverColor": "rgb(244, 114, 182)",
+                "showInHome": true,
+                "showInFooter": true,
+                "showInContact": true,
+                "contactSection": 3,
+                "enabled": true
+              },
+              {
+                "name": "Discord",
+                "key": "discord",
+                "audience": "personal",
+                "icon": "FaDiscord",
+                "url": "https://discordapp.com/users/vkrishna04",
+                "label": "Discord",
+                "description": "Join me for tech discussions and collaborations",
+                "brandColor": "#5865f2",
+                "contactCardStyle": "detailed",
+                "color": "text-indigo-500",
+                "hoverColor": "hover:text-indigo-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 3,
+                "enabled": true
+              },
+              {
+                "name": "YouTube",
+                "key": "youtube",
+                "audience": "personal",
+                "icon": "FaYoutube",
+                "url": "",
+                "label": "YouTube Channel",
+                "color": "text-red-500",
+                "hoverColor": "hover:text-red-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 3,
+                "enabled": false
+              },
+              {
+                "name": "Twitch",
+                "key": "twitch",
+                "audience": "personal",
+                "icon": "FaTwitch",
+                "url": "https://twitch.tv/vkrishna04",
+                "label": "Twitch Channel",
+                "description": "Watch me code live and gaming streams",
+                "color": "text-purple-500",
+                "hoverColor": "hover:text-purple-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 5,
+                "enabled": true
+              },
+              {
+                "name": "Medium",
+                "key": "medium",
+                "audience": "professional",
+                "icon": "FaMedium",
+                "url": "",
+                "label": "Medium Blog",
+                "color": "text-green-500",
+                "hoverColor": "hover:text-green-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": false,
+                "enabled": false
+              },
+              {
+                "name": "Dev.to",
+                "key": "dev",
+                "audience": "professional",
+                "icon": "FaDev",
+                "url": "https://dev.to/vkrishna04",
+                "label": "Dev.to",
+                "description": "Read my technical articles and programming insights",
+                "color": "text-white",
+                "hoverColor": "hover:text-gray-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              },
+              {
+                "name": "Stack Overflow",
+                "key": "stackoverflow",
+                "audience": "professional",
+                "icon": "FaStackOverflow",
+                "url": "",
+                "label": "Stack Overflow Profile",
+                "color": "text-orange-500",
+                "hoverColor": "hover:text-orange-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": false,
+                "enabled": false
+              },
+              {
+                "name": "Pinterest",
+                "key": "pinterest",
+                "audience": "personal",
+                "icon": "FaPinterest",
+                "url": "https://in.pinterest.com/VKrishna04/",
+                "label": "Pinterest",
+                "description": "Follow my creative boards and design inspiration",
+                "color": "text-red-600",
+                "hoverColor": "hover:text-red-500",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 3,
+                "enabled": true
+              },
+              {
+                "name": "Reddit",
+                "key": "reddit",
+                "audience": "personal",
+                "icon": "FaReddit",
+                "url": "https://www.reddit.com/user/Krishnalsh04/",
+                "label": "Reddit",
+                "description": "Threads on tooling, AI workflows, and builder communities.",
+                "brandColor": "#ff4500",
+                "contactCardStyle": "detailed",
+                "color": "text-orange-500",
+                "hoverColor": "hover:text-orange-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 3,
+                "enabled": true
+              },
+              {
+                "name": "LeetCode",
+                "key": "leetcode",
+                "audience": "professional",
+                "icon": "SiLeetcode",
+                "url": "https://leetcode.com/u/VKrishna04/",
+                "label": "LeetCode",
+                "description": "Check out my coding solutions and progress",
+                "brandColor": "#f59e0b",
+                "contactCardStyle": "detailed",
+                "color": "text-orange-400",
+                "hoverColor": "hover:text-orange-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "HackerRank",
+                "key": "hackerrank",
+                "audience": "professional",
+                "icon": "SiHackerrank",
+                "url": "https://www.hackerrank.com/profile/VKrishna04",
+                "label": "HackerRank",
+                "description": "View my coding certifications and achievements",
+                "color": "text-green-500",
+                "hoverColor": "hover:text-green-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "Kaggle",
+                "key": "kaggle",
+                "audience": "professional",
+                "icon": "SiKaggle",
+                "url": "https://www.kaggle.com/krishnagsvv",
+                "label": "Kaggle",
+                "description": "Explore my data science projects and competitions",
+                "color": "text-blue-400",
+                "hoverColor": "hover:text-blue-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "Spotify",
+                "key": "spotify",
+                "audience": "personal",
+                "icon": "FaSpotify",
+                "url": "https://open.spotify.com/user/drz1bknr8dy7yo88gwzi9nl3d?si=86da6e56d31d4ea0",
+                "label": "Spotify",
+                "description": "My coding and focus playlists.",
+                "brandColor": "#1db954",
+                "contactCardStyle": "tile",
+                "color": "text-green-500",
+                "hoverColor": "hover:text-green-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 4,
+                "enabled": true
+              },
+              {
+                "name": "YouTube Music",
+                "key": "youtube-music",
+                "audience": "personal",
+                "icon": "SiYoutubemusic",
+                "url": "https://music.youtube.com/channel/UCh918uhzsqX-D32Etxq61eQ?si=Uvyy7e6Pg0Ye7BSK",
+                "label": "YouTube Music",
+                "description": "Chill and deep-focus mixes for long build sessions.",
+                "brandColor": "#ff0000",
+                "contactCardStyle": "tile",
+                "color": "text-red-500",
+                "hoverColor": "hover:text-red-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 4,
+                "enabled": true
+              },
+              {
+                "name": "GitHub Pages",
+                "key": "github-pages",
+                "audience": "professional",
+                "icon": "FaGithub",
+                "url": "https://Life-Experimentalist.github.io/",
+                "description": "My GitHub Pages site for the Life Experimentalist organization",
+                "label": "GitHub Pages - Orgs",
+                "color": "text-white",
+                "hoverColor": "hover:text-gray-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "Vercel",
+                "key": "vercel",
+                "audience": "professional",
+                "icon": "SiVercel",
+                "url": "",
+                "label": "Vercel Profile",
+                "color": "text-white",
+                "hoverColor": "hover:text-gray-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": false
+              },
+              {
+                "name": "AWS",
+                "key": "aws",
+                "audience": "professional",
+                "icon": "FaAws",
+                "url": "",
+                "label": "AWS Profile",
+                "description": "Cloud computing and architecture projects",
+                "color": "text-orange-400",
+                "hoverColor": "hover:text-orange-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": false
+              },
+              {
+                "name": "Heroku",
+                "key": "heroku",
+                "audience": "professional",
+                "icon": "DiHeroku",
+                "url": "",
+                "label": "Heroku Profile",
+                "description": "My deployed applications and services",
+                "color": "text-purple-600",
+                "hoverColor": "hover:text-purple-500",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": false,
+                "contactSection": 2,
+                "enabled": false
+              },
+              {
+                "name": "Dribbble",
+                "key": "dribbble",
+                "audience": "professional",
+                "icon": "FaDribbble",
+                "url": "",
+                "label": "Dribbble Profile",
+                "color": "text-pink-500",
+                "hoverColor": "hover:text-pink-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": false,
+                "enabled": false
+              },
+              {
+                "name": "Behance",
+                "key": "behance",
+                "audience": "professional",
+                "icon": "FaBehance",
+                "url": "",
+                "label": "Behance Portfolio",
+                "color": "text-blue-600",
+                "hoverColor": "hover:text-blue-500",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": false,
+                "enabled": false
+              },
+              {
+                "name": "CodePen",
+                "key": "codepen",
+                "audience": "professional",
+                "icon": "FaCodepen",
+                "url": "https://codepen.io/vkrishna04",
+                "label": "CodePen",
+                "description": "Interactive code examples and experiments",
+                "brandColor": "#ffffff",
+                "contactCardStyle": "detailed",
+                "color": "text-white",
+                "hoverColor": "hover:text-gray-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              },
+              {
+                "name": "Calendly",
+                "key": "calendly",
+                "audience": "professional",
+                "icon": "SiCalendly",
+                "url": "https://calendly.com/vkrishna04/30min",
+                "label": "Schedule Meeting",
+                "description": "Book a time slot to discuss opportunities and collaborations",
+                "color": "text-blue-500",
+                "hoverColor": "hover:text-blue-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": false
+              },
+              {
+                "name": "Personal Website",
+                "key": "website",
+                "audience": "professional",
+                "icon": "FaGlobe",
+                "url": "https://vkrishna04.me",
+                "label": "Personal Website",
+                "description": "My personal portfolio, projects, and blog",
+                "color": "#a855f7",
+                "hoverColor": "rgb(192, 132, 252)",
+                "showInHome": false,
+                "showInFooter": true,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              },
+              {
+                "name": "Unstop",
+                "key": "unstop",
+                "audience": "professional",
+                "icon": "SiUnstop",
+                "url": "https://unstop.com/u/lifeexp2112",
+                "label": "Unstop Profile",
+                "description": "View my hackathon registrations and competition history",
+                "color": "text-orange-400",
+                "hoverColor": "hover:text-orange-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "Zenodo",
+                "key": "zenodo",
+                "audience": "professional",
+                "icon": "SiZenodo",
+                "url": "https://zenodo.org/search?q=Krishna+GSVV",
+                "label": "Zenodo",
+                "description": "My published datasets and open research artifacts",
+                "color": "text-blue-400",
+                "hoverColor": "hover:text-blue-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              },
+              {
+                "name": "ResearchGate",
+                "key": "researchgate",
+                "audience": "professional",
+                "icon": "SiResearchgate",
+                "url": "",
+                "label": "ResearchGate",
+                "description": "My academic publications and research profile",
+                "color": "text-green-400",
+                "hoverColor": "hover:text-green-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": false
+              },
+              {
+                "name": "IEEE Xplore",
+                "key": "ieee",
+                "audience": "professional",
+                "icon": "SiIeee",
+                "url": "https://ieeexplore.ieee.org/document/10987517",
+                "label": "IEEE Publication",
+                "description": "Read my published IEEE conference paper on diabetic retinopathy prediction",
+                "color": "text-blue-500",
+                "hoverColor": "hover:text-blue-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              },
+              {
+                "name": "npm",
+                "key": "npm",
+                "audience": "professional",
+                "icon": "FaNpm",
+                "url": "https://www.npmjs.com/~vkrishna04",
+                "label": "npm Profile",
+                "description": "My published npm packages",
+                "color": "text-red-500",
+                "hoverColor": "hover:text-red-400",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 1,
+                "enabled": true
+              },
+              {
+                "name": "Hashnode",
+                "key": "hashnode",
+                "audience": "professional",
+                "icon": "SiHashnode",
+                "url": "https://hashnode.com/@vkrishna04",
+                "label": "Hashnode Blog",
+                "description": "My technical articles and engineering deep-dives",
+                "brandColor": "#2962ff",
+                "contactCardStyle": "detailed",
+                "color": "text-blue-400",
+                "hoverColor": "hover:text-blue-300",
+                "showInHome": false,
+                "showInFooter": false,
+                "showInContact": true,
+                "contactSection": 2,
+                "enabled": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

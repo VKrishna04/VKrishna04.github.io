@@ -142,6 +142,9 @@
 		},
 		"codeLedger": {
 			"$ref": "schemas/settings/codeLedger.schema.json"
+		},
+		"pages": {
+			"$ref": "schemas/settings/pages.schema.json"
 		}
 	}
 }

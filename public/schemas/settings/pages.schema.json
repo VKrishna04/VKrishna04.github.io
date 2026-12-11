@@ -1,0 +1,1368 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"description": "Optional page layouts. Each page that is left out renders its default layout, so a settings file without this key looks exactly as it did before layouts existed. Layouts only name components from the catalog below and bind props to settings values; they carry no HTML, CSS or code. See docs/design/a2ui-pages.md.",
+	"additionalProperties": false,
+	"properties": {
+		"home": {
+			"$ref": "#/definitions/layout",
+			"description": "Layout of the Home page."
+		}
+	},
+	"definitions": {
+		"id": {
+			"type": "string",
+			"pattern": "^[a-z0-9-]+$",
+			"description": "Component id: lowercase letters, digits and hyphens."
+		},
+		"binding": {
+			"type": "object",
+			"description": "A value read from settings: an RFC 6901 JSON pointer, with an optional default used when the pointer resolves to nothing.",
+			"required": [
+				"@path"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"@path": {
+					"type": "string",
+					"pattern": "^(/([^/~]|~[01])*)*$"
+				},
+				"default": {}
+			}
+		},
+		"layout": {
+			"type": "object",
+			"description": "One page. Components win over preset when both are given.",
+			"additionalProperties": false,
+			"required": [
+				"version"
+			],
+			"properties": {
+				"version": {
+					"const": 1,
+					"description": "Layout format version."
+				},
+				"preset": {
+					"type": "string",
+					"enum": [
+						"default"
+					],
+					"description": "Named default layout. Only default exists."
+				},
+				"components": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"$ref": "#/definitions/component"
+					},
+					"description": "Flat list of components; the one with id root is the page."
+				}
+			}
+		},
+		"component": {
+			"type": "object",
+			"description": "A catalog component instance. Which props are allowed depends on the component name.",
+			"required": [
+				"id",
+				"component"
+			],
+			"properties": {
+				"id": {
+					"$ref": "#/definitions/id"
+				},
+				"component": {
+					"type": "string",
+					"enum": [
+						"Page",
+						"Section",
+						"Columns",
+						"Stack",
+						"Heading",
+						"Text",
+						"Badge",
+						"Image",
+						"HeroScreen",
+						"Avatar",
+						"HeroTitle",
+						"Typewriter",
+						"ButtonRow",
+						"SocialLinks",
+						"ScrollIndicator"
+					]
+				}
+			},
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Page"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Page"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Section"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Section"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Columns"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Columns"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Stack"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Stack"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Heading"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Heading"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Text"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Text"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Badge"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Badge"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Image"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Image"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "HeroScreen"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/HeroScreen"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Avatar"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Avatar"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "HeroTitle"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/HeroTitle"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "Typewriter"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/Typewriter"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "ButtonRow"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/ButtonRow"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "SocialLinks"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/SocialLinks"
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"component": {
+								"const": "ScrollIndicator"
+							}
+						},
+						"required": [
+							"component"
+						]
+					},
+					"then": {
+						"$ref": "#/definitions/catalog/ScrollIndicator"
+					}
+				}
+			]
+		},
+		"catalog": {
+			"Page": {
+				"description": "Plain root for a page that is not a hero. Renders its children in order.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Page"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Section": {
+				"description": "A landmark with a heading. With anchor set, the component id becomes the element id and the section can be linked to.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Section"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"heading": {
+						"description": "Section heading, rendered as an h2 that labels the landmark.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"subheading": {
+						"description": "Muted line under the heading.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"anchor": {
+						"description": "Give the section an id and data-section-anchor so it can be linked to.",
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Columns": {
+				"description": "Responsive grid of its children.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Columns"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"columns": {
+						"description": "Column count per breakpoint, 1 to 4. A breakpoint left out inherits the one below it.",
+						"anyOf": [
+							{
+								"type": "object",
+								"additionalProperties": false,
+								"properties": {
+									"mobile": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 4
+									},
+									"tablet": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 4
+									},
+									"desktop": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 4
+									}
+								}
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"gap": {
+						"description": "Space between cells.",
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"small",
+									"medium",
+									"large"
+								]
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Stack": {
+				"description": "Vertical group of its children.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Stack"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"align": {
+						"description": "Horizontal alignment.",
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"start",
+									"center"
+								]
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Heading": {
+				"description": "A heading. A page has exactly one level 1.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Heading"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"text": {
+						"description": "Heading text.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"level": {
+						"description": "Heading level. Defaults to 2.",
+						"anyOf": [
+							{
+								"type": "integer",
+								"enum": [
+									1,
+									2,
+									3
+								]
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"gradient": {
+						"description": "CSS gradient for the text, in the format settings already use for nameGradient.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component",
+					"text"
+				],
+				"additionalProperties": false
+			},
+			"Text": {
+				"description": "A paragraph of plain text. No markup.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Text"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"text": {
+						"description": "The text.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"variant": {
+						"description": "Look of the paragraph. Defaults to body.",
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"body",
+									"lead",
+									"muted"
+								]
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component",
+					"text"
+				],
+				"additionalProperties": false
+			},
+			"Badge": {
+				"description": "A short line such as the location. When text is empty it is built from icon, city and country.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Badge"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"text": {
+						"description": "The line, with an optional leading emoji.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"icon": {
+						"description": "Emoji used only when text is empty. Defaults to a pin.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"city": {
+						"description": "Used only when text is empty.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"country": {
+						"description": "Used only when text is empty.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Image": {
+				"description": "An image with alternative text.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Image"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"src": {
+						"description": "Image URL.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"alt": {
+						"description": "Alternative text. Required.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"caption": {
+						"description": "Caption under the image.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component",
+					"src",
+					"alt"
+				],
+				"additionalProperties": false
+			},
+			"HeroScreen": {
+				"description": "Full-screen hero: animated background and a staggered column of children. Components in overlay are placed over the hero, outside the column.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "HeroScreen"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"background": {
+						"description": "Animated background config, as settings home.background.",
+						"anyOf": [
+							{
+								"type": "object"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"animations": {
+						"description": "fadeInDuration and staggerDelay, as settings home.animations.",
+						"anyOf": [
+							{
+								"type": "object"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Avatar": {
+				"description": "Round profile image with a ring. Staggers in inside a HeroScreen.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Avatar"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"image": {
+						"description": "Profile image config, as settings home.profileImage (type, devUsername, customUrl, altText, borderColor, shadowColor).",
+						"anyOf": [
+							{
+								"type": "object"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"HeroTitle": {
+				"description": "Greeting line and the name as the page h1. Staggers in inside a HeroScreen.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "HeroTitle"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"greeting": {
+						"description": "Text before the name.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"name": {
+						"description": "The name, rendered as the h1.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"gradient": {
+						"description": "CSS gradient for the name.",
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"Typewriter": {
+				"description": "Line of rotating strings typed out one after another. Reduced motion shows the first string only.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "Typewriter"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"strings": {
+						"description": "Strings to type.",
+						"anyOf": [
+							{
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"options": {
+						"description": "loop, delay and deleteSpeed, as settings home.animations.typewriterSettings.",
+						"anyOf": [
+							{
+								"type": "object"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"ButtonRow": {
+				"description": "Call to action buttons, then the copy-all-data button.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "ButtonRow"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"buttons": {
+						"description": "Buttons, as settings home.buttons: text, link, type (primary or outline), colours, icon.",
+						"anyOf": [
+							{
+								"type": "array",
+								"items": {
+									"type": "object"
+								}
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"copyData": {
+						"description": "Copy-all-data button config, as settings home.copyData.",
+						"anyOf": [
+							{
+								"type": "object"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"SocialLinks": {
+				"description": "Row of social icons.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "SocialLinks"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"platforms": {
+						"description": "Platforms, as settings social.platforms. Only enabled ones with a URL that are switched on for filter are shown.",
+						"anyOf": [
+							{
+								"type": "array",
+								"items": {
+									"type": "object"
+								}
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					},
+					"filter": {
+						"description": "Which platform flag selects the icons.",
+						"anyOf": [
+							{
+								"type": "string",
+								"enum": [
+									"showInHome"
+								]
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			},
+			"ScrollIndicator": {
+				"description": "Bouncing arrow at the bottom of a hero.",
+				"type": "object",
+				"properties": {
+					"id": {
+						"$ref": "#/definitions/id"
+					},
+					"component": {
+						"const": "ScrollIndicator"
+					},
+					"children": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of child components, in DOM order."
+					},
+					"child": {
+						"$ref": "#/definitions/id"
+					},
+					"overlay": {
+						"type": "array",
+						"items": {
+							"$ref": "#/definitions/id"
+						},
+						"description": "Ids of components placed over a HeroScreen, outside its stagger column."
+					},
+					"visible": {
+						"anyOf": [
+							{
+								"type": "boolean"
+							},
+							{
+								"$ref": "#/definitions/binding"
+							}
+						]
+					}
+				},
+				"required": [
+					"id",
+					"component"
+				],
+				"additionalProperties": false
+			}
+		}
+	}
+}

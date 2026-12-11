@@ -14,6 +14,7 @@ import { createHash } from "crypto"
 import { fileURLToPath } from "url"
 import { resolveDerivedValues } from "../src/utils/awards.js"
 import { ATTRIBUTION } from "../src/utils/attribution.js"
+import { collectPointers, resolvePointer } from "../src/a2ui/bindings.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -375,6 +376,118 @@ fs.writeFileSync(
   JSON.stringify(portfolio, null, 2)
 )
 
+// --- a2ui: the migrated pages as A2UI messages, and the catalog they use ---
+// The layouts are the ones the site renders: settings.pages.<page> when it has
+// components, otherwise the default shipped in src/a2ui/layouts. Only the
+// settings the layout binds go into the data model. See docs/design/a2ui-pages.md.
+const a2uiDir = path.join(__dirname, "..", "src", "a2ui", "layouts")
+const a2uiPages = {}
+for (const file of fs.readdirSync(a2uiDir).filter((f) => f.endsWith(".json"))) {
+  const page = path.basename(file, ".json")
+  const custom = settings.pages?.[page]
+  const layout = Array.isArray(custom?.components)
+    ? custom
+    : JSON.parse(fs.readFileSync(path.join(a2uiDir, file), "utf8"))
+
+  const model = { _attribution: CREDIT }
+  for (const pointer of collectPointers(layout.components)) {
+    const value = resolvePointer(settings, pointer)
+    if (value === undefined) continue
+    const keys = pointer
+      .split("/")
+      .slice(1)
+      .map((k) => k.replace(/~1/g, "/").replace(/~0/g, "~"))
+    let at = model
+    for (const key of keys.slice(0, -1)) {
+      if (typeof at[key] !== "object" || at[key] === null) at[key] = {}
+      at = at[key]
+    }
+    at[keys.at(-1)] = JSON.parse(JSON.stringify(value))
+  }
+
+  const surfaceId = page
+  a2uiPages[page] = {
+    _attribution: CREDIT,
+    protocol: "a2ui",
+    version: "1.0",
+    messages: [
+      {
+        version: "1.0",
+        createSurface: {
+          surfaceId,
+          catalogId: `${SITE}/a2ui/catalog/v1/catalog.json`,
+        },
+      },
+      {
+        version: "1.0",
+        updateComponents: { surfaceId, components: layout.components },
+      },
+      {
+        version: "1.0",
+        updateDataModel: { surfaceId, path: "/", value: model },
+      },
+    ],
+  }
+}
+fs.mkdirSync(path.join(OUT, "a2ui"), { recursive: true })
+for (const [page, body] of Object.entries(a2uiPages)) {
+  fs.writeFileSync(path.join(OUT, "a2ui", `${page}.json`), JSON.stringify(body, null, 2))
+}
+fs.writeFileSync(
+  path.join(OUT, "a2ui.json"),
+  JSON.stringify(
+    {
+      _attribution: CREDIT,
+      protocol: "a2ui",
+      version: "1.0",
+      catalog: `${SITE}/a2ui/catalog/v1/catalog.json`,
+      pages: a2uiPages,
+    },
+    null,
+    2
+  )
+)
+
+// The catalog in A2UI catalog form, generated from pages.schema.json so the two
+// cannot drift. Draft-07 definitions become 2020-12 $defs and components.
+const pagesSchema = JSON.parse(
+  fs.readFileSync(
+    path.join(__dirname, "..", "public", "schemas", "settings", "pages.schema.json"),
+    "utf8"
+  )
+)
+const catalogUrl = `${SITE}/a2ui/catalog/v1/catalog.json`
+const retarget = (value) =>
+  JSON.parse(
+    JSON.stringify(value)
+      .replace(/#\/definitions\/catalog\//g, "#/components/")
+      .replace(/#\/definitions\//g, "#/$defs/")
+  )
+const catalogComponents = retarget(pagesSchema.definitions.catalog)
+const catalogFile = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: catalogUrl,
+  protocolVersion: "1.0",
+  catalogId: catalogUrl,
+  title: `${home?.name || "Portfolio"} page catalog`,
+  description:
+    "The components a page layout on this site can use. Props are plain values or { \"@path\": \"/json/pointer\" } bindings into the page's data model.",
+  metadata: { _attribution: CREDIT },
+  components: catalogComponents,
+  functions: {},
+  $defs: {
+    ...retarget({ id: pagesSchema.definitions.id, binding: pagesSchema.definitions.binding }),
+    anyComponent: {
+      oneOf: Object.keys(catalogComponents).map((name) => ({ $ref: `#/components/${name}` })),
+      discriminator: { propertyName: "component" },
+    },
+    anyFunction: { not: {} },
+  },
+}
+const catalogDir = path.join(__dirname, "..", "public", "a2ui", "catalog", "v1")
+fs.mkdirSync(catalogDir, { recursive: true })
+fs.writeFileSync(path.join(catalogDir, "catalog.json"), JSON.stringify(catalogFile, null, 2))
+
 // --- llms.txt ---
 const llmsTxt = `# ${home?.name || "Portfolio"} — AI Context
 
@@ -395,6 +508,7 @@ ${portfolioProjects
 - GitHub: https://github.com/${github?.username || ""}
 - Projects API: ${SITE}/api/projects.json
 - Full data: ${SITE}/api/portfolio.json
+- Page layouts (A2UI): ${SITE}/api/a2ui.json
 
 ## Machine-Readable Data
 All portfolio data available as JSON at build time:
@@ -402,6 +516,7 @@ All portfolio data available as JSON at build time:
 - GET /api/projects.json — projects with markdown and plain-text formats
 - GET /api/about.json — bio, skills, stats
 - GET /api/contact.json — contact info and links
+- GET /api/a2ui.json — page layouts as A2UI messages (catalog at /a2ui/catalog/v1/catalog.json)
 
 ## Credits
 ${ATTRIBUTION.credit} — ${ATTRIBUTION.github}
@@ -548,6 +663,7 @@ if (SITE) {
     projects: "Projects with descriptions, technologies and links",
     about: "Bio, skills, experience and education",
     contact: "Profile and contact links",
+    a2ui: "Page layouts as A2UI messages, one per page, and the catalog they use",
   }
   const typeOf = (value) => (Array.isArray(value) ? "array" : typeof value)
   const paths = Object.fromEntries(
@@ -626,6 +742,7 @@ Static JSON, rebuilt on every deploy. No authentication, GET only.
 - ${SITE}/api/projects.json : projects with descriptions, technologies and links
 - ${SITE}/api/contact.json : profile and contact links
 - ${SITE}/api/portfolio.json : all of the above in one file
+- ${SITE}/api/a2ui.json : page layouts as A2UI messages (catalog: ${SITE}/a2ui/catalog/v1/catalog.json)
 - ${SITE}/llms.txt : plain-text summary
 
 ${ATTRIBUTION.credit} - ${ATTRIBUTION.repository}

@@ -397,3 +397,56 @@ Decisions only the owner can make:
    variants only (recommended).
 6. **Scope of the end state:** whether Projects and Resume migrate at all, or
    stay hardcoded permanently.
+
+## 9. What the first slice does (decisions taken and deviations)
+
+The owner had not answered section 8, so the recommendations were used:
+A2UI v1.0 (`@path`) for the wire format; layouts in an optional `pages` key of
+`settings.json` with their own schema file, `pages.schema.json`; our own catalog
+only; no per-repo layouts; no `className` or `style` (named variants only);
+Projects and Resume stay hardcoded.
+
+Built: step 0 (renderer in `src/a2ui/`, bindings, `validate.js`,
+`scripts/validate-layouts.js` wired into `validate:settings`, schema, default
+layouts in the bundle) and step 1 (Home is `src/a2ui/layouts/home.json`), plus
+the endpoints, the catalog file and the `get_page_ui` tool from section 6. Tests
+are `npm run test:a2ui` (node's built-in runner, no new dependency).
+
+Where it differs from the text above:
+
+- **Stagger.** The doc says to wrap each child in a motion item. That would add
+  DOM nodes and change the page. Instead each component stays its own motion
+  element and takes `fadeInUp` from a React context that `HeroScreen` provides.
+  The prerendered Home is the same markup as before.
+- **`overlay`.** The scroll indicator sits outside the stagger column in Home.jsx.
+  `HeroScreen` gets an `overlay` list of ids, a child reference field next to
+  `children` and `child`. It is not part of A2UI; it is in our catalog only.
+- **`visible`.** Also ours, not A2UI. A node is hidden when the bound value is
+  falsy, and a binding with no `default` that resolves to nothing hides it, so
+  the Home layout gives explicit defaults (`location` false, `scroll` true).
+- **Defaults on bindings.** `default` is used when the pointer resolves to
+  `undefined`, not for `false`, `0` or `""`. The Home layout adds defaults where
+  the old component had a hardcoded fallback.
+- **Legacy fallbacks.** `Avatar` and `HeroTitle` still read `display.profileImage`
+  and `display.officialName` and the GitHub username fallback from the data
+  model, as Home.jsx did. The layout binds only the `/home/*` values.
+- **Required props.** None on the Home components, so a fork's default layout can
+  never fail its build. Required props exist on the primitives only (`Text.text`,
+  `Heading.text`, `Image.src`, `Image.alt`).
+- **Catalog size.** Only what exists: Page, Section, Columns, Stack, Heading, Text,
+  Badge, Image and the seven Home entries. `Markdown` waits for a page that
+  needs it. `pages` has only `home` until other pages migrate.
+- **Where validation happens.** At runtime a custom layout is checked
+  structurally (ids, references, cycles, unknown names) and falls back to the
+  shipped default on failure. Pointer and required-prop checks run at build in
+  `scripts/validate-layouts.js`, against the resolved settings, and an optional
+  path argument lets it check a scratch settings file.
+- **Digest strings.** `buildPortfolioDigest` moved to `src/a2ui/portfolioDigest.js`
+  unchanged. It contains three em dashes inside the text it produces for the
+  copy button; they were left as they were because changing them would change
+  the output.
+- **A2UI conformance.** The message shapes follow the v1.0 specification page
+  (`version`, one message key, `surfaceId`, `catalogId`, `@path`). Neither the
+  messages nor the catalog file were validated against the official JSON
+  schemas, so conformance is not claimed. The catalog adds `visible` and
+  `overlay` to its components.

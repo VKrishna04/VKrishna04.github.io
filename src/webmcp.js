@@ -44,6 +44,17 @@ export const TOOLS = [
 		description: "Profile and contact links.",
 		file: "contact.json",
 	},
+	{
+		name: "get_page_ui",
+		description:
+			"The layout of a page on this site as A2UI messages (createSurface, updateComponents, updateDataModel). Pass page to get one page, for example home; leave it out for all of them.",
+		file: "a2ui.json",
+		inputSchema: {
+			type: "object",
+			properties: { page: { type: "string", enum: ["home"] } },
+		},
+		select: (data, { page } = {}) => (page ? data.pages[page] : data),
+	},
 ];
 
 export const asText = (result) =>

@@ -135,7 +135,18 @@ if (llms !== null && !llms.includes(author)) {
 // --- 6. The JSON endpoints --------------------------------------------------
 const apiDir = path.join(DIST, "api")
 if (fs.existsSync(apiDir)) {
-	for (const name of fs.readdirSync(apiDir).filter((f) => f.endsWith(".json"))) {
+	// api/a2ui/ holds one file per page; the loop covers it as well.
+	const names = fs.readdirSync(apiDir).filter((f) => f.endsWith(".json"))
+	const a2uiDir = path.join(apiDir, "a2ui")
+	if (fs.existsSync(a2uiDir)) {
+		names.push(
+			...fs
+				.readdirSync(a2uiDir)
+				.filter((f) => f.endsWith(".json"))
+				.map((f) => `a2ui/${f}`)
+		)
+	}
+	for (const name of names) {
 		let parsed
 		try {
 			parsed = JSON.parse(fs.readFileSync(path.join(apiDir, name), "utf8"))
