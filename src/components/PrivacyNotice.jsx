@@ -35,28 +35,22 @@ const PrivacyNotice = () => {
 	if (!showNotice) return null;
 
 	return (
-		<div className="fixed bottom-4 left-4 right-4 md:left-auto md:w-96 bg-white/10 backdrop-blur-md border border-white/20 rounded-lg p-4 shadow-lg z-50">
-			<div className="text-white">
-				<h3 className="font-semibold text-sm mb-2">Local Storage Notice</h3>
-				<p className="text-xs text-white/80 mb-3">
-					This site uses local storage to cache GitHub data for better
-					performance, and an anonymous visit counter. No personal data is
-						stored or shared.
+		<div
+			role="region"
+			aria-label="Local storage notice"
+			className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-gray-950/95 backdrop-blur-md px-4 py-2 text-white"
+		>
+			<div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
+				<p className="text-xs text-white/80">
+					This site uses local storage to cache GitHub data and an anonymous
+					visit counter. No personal data is stored or shared.
 				</p>
-				<div className="flex gap-2">
-					<button
-						onClick={handleAcknowledge}
-						className="px-3 py-1 bg-primary-500 text-white text-xs rounded hover:bg-primary-600 transition-colors"
-					>
-						Got it
-					</button>
-					<button
-						onClick={handleAcknowledge}
-						className="px-3 py-1 text-white/70 text-xs hover:text-white transition-colors"
-					>
-						Dismiss
-					</button>
-				</div>
+				<button
+					onClick={handleAcknowledge}
+					className="shrink-0 min-h-[28px] px-3 py-1 bg-primary-500 text-white text-xs rounded hover:bg-primary-600 transition-colors"
+				>
+					Got it
+				</button>
 			</div>
 		</div>
 	);

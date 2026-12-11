@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="ZeroMB">
+<style>.p{animation:p 3s ease-in-out infinite}@keyframes p{50%{opacity:.35}}.f{animation:f 7s ease-in-out infinite alternate}@keyframes f{to{transform:translate(-70px,50px)}}@media (prefers-reduced-motion:reduce){.p,.f{animation:none}}</style>
+<defs><radialGradient id="r"><stop offset="0" stop-color="#fb923c" stop-opacity=".55"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
+<pattern id="d" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#fff" fill-opacity=".09"/></pattern></defs>
+<rect width="1200" height="630" fill="#0d0c1a"/>
+<rect width="1200" height="630" fill="url(#d)"/>
+<circle class="f" cx="1020" cy="110" r="440" fill="url(#r)"/>
+<circle class="p" cx="94" cy="118" r="14" fill="#fb923c"/>
+<text x="80" y="240" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="104" font-weight="800" fill="#fff">ZeroMB</text>
+<rect x="82" y="266" width="140" height="8" rx="4" fill="#fb923c"/>
+<text x="80" y="330" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" fill="#cbd5e1">Recharge a data pack when you have</text><text x="80" y="378" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" fill="#cbd5e1">0 MB left, over UPI 123PAY.</text>
+<rect x="80" y="490" width="434" height="68" rx="14" fill="#000" fill-opacity=".45" stroke="#fb923c" stroke-opacity=".6"/>
+<text x="110" y="533" font-family="'Fira Code',Consolas,Menlo,monospace" font-size="28" fill="#fb923c">Android, works offline</text>
+</svg>

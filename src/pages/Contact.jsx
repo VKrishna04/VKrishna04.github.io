@@ -392,7 +392,7 @@ const Contact = () => {
 							<div className="bg-gray-800/50 backdrop-blur-sm rounded-lg border border-gray-700/50 p-4">
 								<div className="flex items-center mb-2">
 									<ClockIcon className="h-5 w-5 text-blue-400 mr-2" />
-									<h3 className="font-semibold text-blue-200">Response Time</h3>
+									<p className="font-semibold text-blue-200">Response Time</p>
 								</div>
 								<p className="text-blue-300 text-sm">
 									{contactConfig.responseInfo.timeframe ||
@@ -828,7 +828,7 @@ const Contact = () => {
 	return (
 		<div
 			ref={pageRef}
-			className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-20 px-4"
+			className="min-h-screen py-20 px-4"
 		>
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
@@ -896,9 +896,9 @@ const Contact = () => {
 										<span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
 									</span>
 									<div>
-										<h3 className="font-semibold text-green-200">
+										<p className="font-semibold text-green-200">
 											{contactConfig.status.title || "Current Status"}
-										</h3>
+										</p>
 										<p className="text-gray-300">
 											{contactConfig.status.message ||
 												"Available for new opportunities"}

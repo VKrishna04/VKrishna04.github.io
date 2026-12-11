@@ -16,7 +16,7 @@
 
 import React, { useState, useEffect } from "react"
  
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import { Link } from "react-router-dom"
 import Typewriter from "typewriter-effect"
 import {
@@ -56,6 +56,7 @@ import {
 
 const Home = () => {
 	const [settings, setSettings] = useState({})
+	const reduceMotion = useReducedMotion()
 	const [hoveredButton, setHoveredButton] = useState(null)
 	const [copiedAllData, setCopiedAllData] = useState(false)
 
@@ -339,9 +340,12 @@ const Home = () => {
 		}
 	}
 
+	const typewriterStrings = settings.home?.typewriterStrings || []
+	const typewriterSettings = settings.home?.animations?.typewriterSettings || {}
+
 	return (
 		<motion.div
-			className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
+			className="relative min-h-screen flex items-center justify-center overflow-hidden"
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0 }}
@@ -353,7 +357,7 @@ const Home = () => {
 			</div>
 
 			<motion.div
-				className="relative z-10 text-center px-4 max-w-6xl mx-auto"
+				className="relative z-10 text-center px-4 pt-20 pb-16 max-w-6xl mx-auto"
 				variants={staggerContainer}
 				initial="initial"
 				animate="animate"
@@ -409,29 +413,33 @@ const Home = () => {
 					{settings.home?.name || settings.display?.officialName || "Your Name"}
 				</motion.h1>
 
-				{/* Typewriter Effect */}
+				{/* Typewriter Effect. The box keeps its height from the first paint, and
+				    the first string is shown whole, so there is never a lone letter and a
+				    gap. Reduced motion gets that first string and nothing else. */}
 				<motion.div
-					className="text-2xl md:text-3xl lg:text-4xl text-purple-400 font-semibold mb-8"
+					className="text-2xl md:text-3xl lg:text-4xl text-purple-400 font-semibold mb-8 min-h-[1.6em]"
 					variants={fadeInUp}
 				>
-					{settings.home?.typewriterStrings &&
-						settings.home.typewriterStrings.length > 0 && (
+					{typewriterStrings.length > 0 &&
+						(reduceMotion ? (
+							<span>{typewriterStrings[0]}</span>
+						) : (
 							<Typewriter
 								options={{
-									strings: settings.home.typewriterStrings,
-									autoStart:
-										settings.home?.animations?.typewriterSettings?.autoStart ??
-										true,
-									loop:
-										settings.home?.animations?.typewriterSettings?.loop ?? true,
-									deleteSpeed:
-										settings.home?.animations?.typewriterSettings
-											?.deleteSpeed || 50,
-									delay:
-										settings.home?.animations?.typewriterSettings?.delay || 100,
+									loop: typewriterSettings.loop ?? true,
+									delay: typewriterSettings.delay || 100,
+								}}
+								onInit={(typewriter) => {
+									const deleteSpeed = typewriterSettings.deleteSpeed || 50
+									typewriterStrings.forEach((text, i) => {
+										if (i === 0) typewriter.pasteString(text, null)
+										else typewriter.typeString(text)
+										typewriter.pauseFor(2000).deleteAll(deleteSpeed)
+									})
+									typewriter.start()
 								}}
 							/>
-						)}
+						))}
 				</motion.div>
 
 				{/* Description */}

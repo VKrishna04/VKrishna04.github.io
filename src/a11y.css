@@ -1,0 +1,53 @@
+/*
+ * Copyright 2025 Krishna GSVV
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Keyboard and screen-reader basics. Loaded after styles.css. */
+
+/* Skip link: off screen until it gets focus */
+.skip-link {
+	position: fixed;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 1000;
+	padding: 0.625rem 1rem;
+	border-radius: 0.5rem;
+	background: #a855f7;
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	transform: translateY(-200%);
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+/* The skip link moves focus to <main>; no ring needed on the container */
+main:focus {
+	outline: none;
+}
+
+/* One visible focus ring for everything focusable, on keyboard focus only */
+:focus-visible {
+	outline: 2px solid #22d3ee;
+	outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	outline-offset: 0;
+}

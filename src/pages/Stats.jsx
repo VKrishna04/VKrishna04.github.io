@@ -490,12 +490,14 @@ const Stats = () => {
 			value: `${currentStreak}d`,
 			sub: `Best: ${longestStreak} days`,
 			accentColor: "#10b981",
+			hide: currentStreak === 0,
 		},
 		{
 			label: "Last 30 Days",
 			value: last30Days,
 			sub: `${last7Days} last 7 days`,
 			accentColor: "#a855f7",
+			hide: last30Days === 0,
 		},
 		{
 			label: "Active Days",
@@ -517,6 +519,7 @@ const Stats = () => {
 					? `same as last month (${lastMonth})`
 					: `${monthDelta > 0 ? "▲" : "▼"} ${Math.abs(monthDelta)} vs last month`,
 			accentColor: monthDelta >= 0 ? "#34d399" : "#f87171",
+			hide: thisMonth === 0,
 		},
 		{
 			label: "Hard Share",
@@ -608,9 +611,11 @@ const Stats = () => {
 
 				{/* Stat cards */}
 				<div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-					{statCards.map((card, i) => (
-						<StatCard key={card.label} {...card} delay={0.05 * i} />
-					))}
+					{statCards
+						.filter((card) => !card.hide)
+						.map((card, i) => (
+							<StatCard key={card.label} {...card} delay={0.05 * i} />
+						))}
 				</div>
 
 				{/* Heatmap */}
@@ -620,9 +625,9 @@ const Stats = () => {
 					transition={{ duration: 0.45, delay: 0.35 }}
 					className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 				>
-					<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+					<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 						Activity — Last 12 Months
-					</span>
+					</h2>
 					<DSAHeatmap dayMap={dayMap} />
 				</motion.div>
 
@@ -634,9 +639,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.4 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl md:col-span-2"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Monthly Velocity
-						</span>
+						</h2>
 						<MonthlyVelocity monthly={monthly} />
 					</motion.div>
 
@@ -646,9 +651,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.45 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Difficulty Split
-						</span>
+						</h2>
 						<DifficultyDonut
 							easy={stats.easy ?? 0}
 							medium={stats.medium ?? 0}
@@ -665,9 +670,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.42 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Weekly Rhythm
-						</span>
+						</h2>
 						<WeekdayRhythm byWeekday={byWeekday || []} />
 					</motion.div>
 
@@ -677,9 +682,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.44 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Time of Day
-						</span>
+						</h2>
 						<TimeOfDay byHour={byHour || []} />
 					</motion.div>
 				</div>
@@ -692,9 +697,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.45 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Top Topics
-						</span>
+						</h2>
 						<BarList entries={topTopics} />
 					</motion.div>
 
@@ -704,9 +709,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.5 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Languages
-						</span>
+						</h2>
 						<BarList entries={topLanguages} barColor="bg-purple-500/70" />
 					</motion.div>
 				</div>
@@ -719,9 +724,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.5 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Platforms
-						</span>
+						</h2>
 						<BarList
 							entries={platforms.map(([k, v]) => [
 								PLATFORM_LABELS[k] || k,
@@ -738,9 +743,9 @@ const Stats = () => {
 						transition={{ duration: 0.45, delay: 0.5 }}
 						className="p-5 bg-white/[0.03] border border-white/[0.07] rounded-2xl"
 					>
-						<span className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
+						<h2 className="text-xs font-bold text-slate-400 uppercase tracking-[0.15em] block mb-4">
 							Recent Solves
-						</span>
+						</h2>
 						{recentProblems.length === 0 ? (
 							<p className="text-sm text-slate-500">No solves yet.</p>
 						) : (

@@ -237,6 +237,8 @@ const AnimatedBackground = ({ config }) => {
 
 		// Animation loop with configurable smoothness
 		let lastTime = 0;
+		const reduceMotion = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")
+			.matches;
 		const targetFPS = animationConfig.smoothness || 60;
 		const frameInterval = 1000 / targetFPS;
 
@@ -311,12 +313,26 @@ const AnimatedBackground = ({ config }) => {
 				lastTime = currentTime;
 			}
 
+			// Reduced motion gets one still frame instead of a loop
+			if (reduceMotion) return;
 			animationRef.current = requestAnimationFrame(animate);
 		};
 
-		animate();
+		// Nobody sees a hidden tab, so stop drawing until it comes back
+		const handleVisibility = () => {
+			if (reduceMotion) return;
+			if (document.hidden) {
+				cancelAnimationFrame(animationRef.current);
+			} else {
+				animationRef.current = requestAnimationFrame(animate);
+			}
+		};
+		document.addEventListener("visibilitychange", handleVisibility);
+
+		animate(reduceMotion ? frameInterval : undefined);
 
 		return () => {
+			document.removeEventListener("visibilitychange", handleVisibility);
 			window.removeEventListener("resize", resizeCanvas);
 			window.removeEventListener("mousemove", handleMouseMove);
 			if (animationRef.current) {

@@ -326,10 +326,11 @@ const About = () => {
 										<button
 											key={key}
 											onClick={() => setDsaView(key)}
-											className={`text-[9px] px-2 py-0.5 rounded-full transition-all ${
+											aria-pressed={dsaView === key}
+											className={`text-xs min-h-[24px] min-w-[32px] px-2 rounded-full transition-all ${
 												dsaView === key
 													? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
-													: "text-slate-600 hover:text-slate-400"
+													: "text-slate-400 hover:text-slate-200"
 											}`}
 										>
 											{label}
@@ -345,14 +346,19 @@ const About = () => {
 									</span>
 									<span className="text-[10px] text-slate-500">solved</span>
 								</div>
-								<div className="text-slate-700">·</div>
-								<div className="flex items-baseline gap-1">
-									<span className="text-lg font-bold text-emerald-400">
-										{dsaData.currentStreak}d
-									</span>
-									<span className="text-[10px] text-slate-500">streak</span>
-								</div>
-								{(dsaView === "30d" || dsaView === "all") && (
+								{/* zero values are left out: "0d streak" reads as a failure, not a fact */}
+									{dsaData.currentStreak > 0 && (
+										<>
+											<div className="text-slate-700">·</div>
+											<div className="flex items-baseline gap-1">
+												<span className="text-lg font-bold text-emerald-400">
+													{dsaData.currentStreak}d
+												</span>
+												<span className="text-[10px] text-slate-500">streak</span>
+											</div>
+										</>
+									)}
+									{dsaData.last30Days > 0 && (dsaView === "30d" || dsaView === "all") && (
 									<>
 										<div className="text-slate-700">·</div>
 										<div className="flex items-baseline gap-1">
@@ -365,7 +371,7 @@ const About = () => {
 										</div>
 									</>
 								)}
-								{(dsaView === "7d" || dsaView === "all") && (
+								{dsaData.last7Days > 0 && (dsaView === "7d" || dsaView === "all") && (
 									<>
 										<div className="text-slate-700">·</div>
 										<div className="flex items-baseline gap-1">
@@ -380,7 +386,7 @@ const About = () => {
 								)}
 								<Link
 									to="/stats"
-									className="ml-auto text-[10px] text-slate-500 hover:text-cyan-400 transition-colors"
+									className="ml-auto inline-flex min-h-[24px] items-center text-xs text-slate-400 hover:text-cyan-400 transition-colors"
 								>
 									View full stats →
 								</Link>

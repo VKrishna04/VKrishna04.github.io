@@ -35,6 +35,11 @@ const Navbar = () => {
 	const [scrolled, setScrolled] = useState(false);
 	const [settings, setSettings] = useState({});
 	const location = useLocation();
+	// /projects/some-repo keeps Projects lit; "/" only matches itself
+	const isActivePath = (path) =>
+		path === "/"
+			? location.pathname === "/"
+			: location.pathname === path || location.pathname.startsWith(`${path}/`);
 
 	useEffect(() => {
 		// Fetch settings for navbar configuration
@@ -200,14 +205,14 @@ const Navbar = () => {
 								key={item.name}
 								to={item.path}
 								className={`relative px-3 py-2 text-sm font-medium transition-colors duration-300 ${
-									location.pathname === item.path
+									isActivePath(item.path)
 										? styling.activeColor || "text-primary-400"
 										: styling.inactiveColor ||
 										  "text-white hover:text-primary-400"
 								}`}
 							>
 								{item.name}
-								{location.pathname === item.path && (
+								{isActivePath(item.path) && (
 									<motion.div
 										layoutId="activeTab"
 										className={`absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r ${
@@ -230,7 +235,10 @@ const Navbar = () => {
 					<div className="md:hidden">
 						<button
 							onClick={() => setIsOpen(!isOpen)}
-							className="text-white hover:text-primary-400 transition-colors"
+							aria-label={isOpen ? "Close menu" : "Open menu"}
+							aria-expanded={isOpen}
+							aria-controls="mobile-menu"
+							className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-white hover:text-primary-400 transition-colors"
 						>
 							{isOpen ? (
 								<UnifiedIcon
@@ -252,6 +260,7 @@ const Navbar = () => {
 				{/* Mobile Navigation */}
 				{isOpen && (
 					<motion.div
+						id="mobile-menu"
 						initial={{ opacity: 0, height: 0 }}
 						animate={{ opacity: 1, height: "auto" }}
 						exit={{ opacity: 0, height: 0 }}
@@ -266,7 +275,7 @@ const Navbar = () => {
 									to={item.path}
 									onClick={() => setIsOpen(false)}
 									className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-										location.pathname === item.path
+										isActivePath(item.path)
 											? "text-primary-400 bg-white/10"
 											: "text-white hover:text-primary-400 hover:bg-white/5"
 									}`}

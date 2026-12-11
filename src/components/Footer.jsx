@@ -46,21 +46,35 @@ import {
 	SiYoutubemusic,
 	SiVercel,
 } from "react-icons/si"
-import useProjectsData from "../hooks/useProjectsData"
+import { fetchBakedRepos } from "../utils/bakedRepos"
 import { fetchSettings } from "../utils/settingsCache"
 import { ATTRIBUTION } from "../utils/attribution"
 import { getOwnerName } from "../utils/identity"
 
 const Footer = () => {
 	const [settings, setSettings] = useState({})
-	const { repos: repositories } = useProjectsData()
+	const [bakedRepos, setBakedRepos] = useState([])
 
 	useEffect(() => {
 		// Fetch settings for footer configuration
 		fetchSettings()
 			.then((data) => setSettings(data))
 			.catch((error) => console.warn("Could not fetch settings:", error))
+		// The count only needs the build-time listing. useProjectsData would also
+		// call the counter API once per repository on every page.
+		fetchBakedRepos().then((repos) => setBakedRepos(repos || []))
 	}, [])
+
+	// Same rules the Projects page applies before it lists a repository.
+	const projectsConfig = settings.projects || {}
+	const repositories = bakedRepos
+		.filter(
+			(repo) =>
+				(projectsConfig.showPrivate || !repo.private) &&
+				(projectsConfig.showForks || !repo.fork) &&
+				!(projectsConfig.ignore || []).includes(repo.name)
+		)
+		.slice(0, projectsConfig.maxProjects || 15)
 
 	// Enhanced icon mapping for social links and made with icon
 	const iconMap = {

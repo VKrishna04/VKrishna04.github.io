@@ -237,7 +237,6 @@ const Projects = () => {
 		// Get saved layout mode from localStorage or default to masonry
 		return localStorage.getItem("projectsLayoutMode") || "masonry"
 	})
-	const [currentColumns, setCurrentColumns] = useState(1)
 	const masonryContainerRef = React.useRef(null)
 	// Slug lookup for the generated /projects/<slug> detail pages. Reading the
 	// build-time index (rather than guessing) means a card only ever links to a
@@ -845,27 +844,6 @@ const Projects = () => {
 		}
 	}, [layoutMode, filteredRepos])
 
-	// Update current columns on resize and project count change
-	useEffect(() => {
-		const getCurrentColumnsLocal = () => {
-			const projectCount = filteredRepos.length
-			if (typeof window === "undefined") return Math.min(3, projectCount)
-
-			const width = window.innerWidth
-			if (width >= 1024) return Math.min(3, projectCount) // Large screens: max 3 columns
-			if (width >= 640) return Math.min(2, projectCount) // Medium screens: max 2 columns
-			return 1 // Small screens: 1 column
-		}
-
-		const updateColumns = () => {
-			setCurrentColumns(getCurrentColumnsLocal())
-		}
-
-		updateColumns()
-		window.addEventListener("resize", updateColumns)
-		return () => window.removeEventListener("resize", updateColumns)
-	}, [filteredRepos.length])
-
 	const toggleLanguageFilter = (language) => {
 		setSelectedLanguages((prev) =>
 			prev.includes(language)
@@ -1117,7 +1095,7 @@ const Projects = () => {
 
 	if (loading) {
 		return (
-			<div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-20">
+			<div className="min-h-screen pt-20">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
 					<div className="text-center">
 						<div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-purple-500 border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]"></div>
@@ -1130,7 +1108,7 @@ const Projects = () => {
 
 	if (error) {
 		return (
-			<div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-20">
+			<div className="min-h-screen pt-20">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
 					<div className="text-center">
 						<p className="text-red-400">Error loading projects: {error}</p>
@@ -1144,7 +1122,7 @@ const Projects = () => {
 	}
 
 	return (
-		<div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 pt-20">
+		<div className="min-h-screen pt-20">
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
 				{/* Debug Info */}
 				{/* <div className="mb-4 p-4 bg-gray-800 rounded text-sm text-gray-300">
@@ -1184,21 +1162,6 @@ const Projects = () => {
 							<>A collection of my open-source projects and experiments</>
 						)}
 					</p>
-					<div className="mt-4 text-sm text-gray-400">
-						{projectsData.length} project
-						{projectsData.length !== 1 ? "s" : ""} • {filteredRepos.length}{" "}
-						shown
-						{layoutMode === "masonry" && filteredRepos.length > 0 && (
-							<> • {currentColumns} columns</>
-						)}
-						{settings.projects?.mode === "hybrid" && (
-							<>
-								{" "}
-								• {projectsData.filter((p) => p.isStatic).length} static +{" "}
-								{projectsData.filter((p) => !p.isStatic).length} dynamic
-							</>
-						)}
-					</div>
 				</motion.div>
 
 				{/* Search and Filters */}
@@ -1214,6 +1177,7 @@ const Projects = () => {
 						<input
 							type="text"
 							placeholder="Search projects..."
+							aria-label="Search projects"
 							value={searchTerm}
 							onChange={(e) => setSearchTerm(e.target.value)}
 							className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent backdrop-blur-sm"
@@ -1234,6 +1198,7 @@ const Projects = () => {
 
 						<select
 							value={sortBy}
+							aria-label="Sort projects"
 							onChange={(e) => setSortBy(e.target.value)}
 							className="px-3 sm:px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 backdrop-blur-sm text-sm min-w-0"
 						>
@@ -1431,7 +1396,8 @@ const Projects = () => {
 									{language}
 									<button
 										onClick={() => toggleLanguageFilter(language)}
-										className="ml-2 hover:text-purple-200"
+										className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full hover:text-purple-200"
+										aria-label={`Remove ${language} filter`}
 									>
 										×
 									</button>
@@ -1461,7 +1427,7 @@ const Projects = () => {
 					<div ref={masonryContainerRef}>
 						{(
 							projectGroups || [{ id: "all", items: filteredRepos }]
-						).map((group) => (
+						).map((group, groupIndex) => (
 							<section key={group.id} className="mb-16 last:mb-0">
 								{group.title && (
 									<GroupHeading>
@@ -1491,7 +1457,7 @@ const Projects = () => {
 									animate="animate"
 									layout
 								>
-									{group.items.map((repo) => {
+									{group.items.map((repo, repoIndex) => {
 										return (
 											<motion.div
 												key={repo.id}
@@ -1520,6 +1486,11 @@ const Projects = () => {
 														}
 														dsaStats={repo.codeLedgerProject ? dsaData : null}
 														detailSlug={detailSlugFor(repo)}
+														// first row of the first group is above the fold
+														priority={groupIndex === 0 && repoIndex < 3}
+														// every card in Flagship is featured, so the badge
+														// only says something in the other groups
+														showFeaturedBadge={group.id !== "flagship"}
 													/>
 												</div>
 											</motion.div>

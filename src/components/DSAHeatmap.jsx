@@ -21,9 +21,9 @@ function dayKey(d) {
 }
 
 function getCellColor(count, max) {
-	if (!count) return "bg-white/[0.04] hover:bg-white/10"
+	if (!count) return "bg-slate-700/40 hover:bg-slate-600/60"
 	const ratio = count / Math.max(1, max)
-	if (ratio <= 0.25) return "bg-cyan-900/50 hover:bg-cyan-900/80"
+	if (ratio <= 0.25) return "bg-cyan-800/70 hover:bg-cyan-800"
 	if (ratio <= 0.5) return "bg-cyan-700/70 hover:bg-cyan-700"
 	if (ratio <= 0.75) return "bg-cyan-500/80 hover:bg-cyan-500"
 	return "bg-cyan-400 hover:bg-cyan-300"
@@ -145,17 +145,17 @@ export function DSAHeatmap({ dayMap = {} }) {
 
 				{/* Legend */}
 				<div className="flex items-center gap-1.5 mt-2 justify-end">
-					<span className="text-[9px] text-slate-600">Less</span>
+					<span className="text-[10px] text-slate-400">Less</span>
 					{[
-						"bg-white/[0.04]",
-						"bg-cyan-900/50",
+						"bg-slate-700/40",
+						"bg-cyan-800/70",
 						"bg-cyan-700/70",
 						"bg-cyan-500/80",
 						"bg-cyan-400",
 					].map((cls, i) => (
 						<div key={i} className={`w-2.5 h-2.5 rounded-[2px] ${cls}`} />
 					))}
-					<span className="text-[9px] text-slate-600">More</span>
+					<span className="text-[10px] text-slate-400">More</span>
 				</div>
 			</div>
 

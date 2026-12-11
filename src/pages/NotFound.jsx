@@ -17,7 +17,7 @@ import { Link } from "react-router-dom";
 
 const NotFound = () => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-950 text-white px-4">
+    <div className="flex flex-col items-center justify-center min-h-screen text-white px-4">
       <div className="text-center max-w-2xl">
         <h1 className="text-9xl font-bold mb-4 bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent">
           404

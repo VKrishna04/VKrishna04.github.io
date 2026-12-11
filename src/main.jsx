@@ -18,6 +18,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import "./styles.css";
+import "./a11y.css";
 import App from "./App.jsx";
 
 // Initialize build-time verified protection system

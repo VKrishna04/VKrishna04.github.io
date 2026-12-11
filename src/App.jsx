@@ -15,6 +15,7 @@
  */
 
 import React, { lazy, memo, Suspense, useEffect, useRef, useState } from "react"
+import { MotionConfig } from "framer-motion"
 import {
 	BrowserRouter as Router,
 	Routes,
@@ -29,6 +30,7 @@ import Home from "./pages/Home"
 import NotFound from "./pages/NotFound"
 import FaviconManager from "./components/FaviconManager"
 import PrivacyNotice from "./components/PrivacyNotice"
+import SiteBackdrop from "./components/SiteBackdrop"
 import { configureCflair, trackPortfolioView } from "./utils/cflairCounter"
 import { fetchSettings } from "./utils/settingsCache"
 import { applyPageMeta } from "./utils/pageMeta"
@@ -44,7 +46,7 @@ const Stats = lazy(() => import("./pages/Stats"))
 const Contact = lazy(() => import("./pages/Contact"))
 
 const RouteFallback = () => (
-	<div className="min-h-screen flex items-center justify-center bg-gray-950">
+	<div className="min-h-screen flex items-center justify-center">
 		<div className="w-10 h-10 rounded-full border-2 border-primary-500/30 border-t-primary-500 animate-spin" />
 	</div>
 )
@@ -178,11 +180,20 @@ const AppContent = memo(() => {
 
 	return (
 		<div className="App">
+			<a href="#main-content" className="skip-link">
+				Skip to main content
+			</a>
+			<SiteBackdrop />
 			<FaviconManager settings={settings} />
 			<Navbar />
 
 			{/* key remounts main per route so the page-transition animation replays */}
-			<main key={location.pathname} className="page-transition">
+			<main
+				key={location.pathname}
+				id="main-content"
+				tabIndex={-1}
+				className="page-transition"
+			>
 				<Suspense fallback={<RouteFallback />}>
 					<Routes location={location}>
 						<Route path="/" element={<Home />} />
@@ -213,7 +224,10 @@ const App = memo(() => {
 				v7_relativeSplatPath: true,
 			}}
 		>
-			<AppContent />
+			{/* reducedMotion="user" makes every framer-motion animation honour the OS setting */}
+			<MotionConfig reducedMotion="user">
+				<AppContent />
+			</MotionConfig>
 		</Router>
 	)
 })

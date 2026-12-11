@@ -991,6 +991,14 @@
 					},
 					"description": "Explicit preview image URL per repo, keyed by \"owner/repo\" or bare repo name."
 				},
+				"covers": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "string",
+						"pattern": "^(/|https://)\\S+$"
+					},
+					"description": "Themed cover image per repo, keyed by repo name (case and punctuation ignored). A site path such as /covers/name.svg or an https URL. Projects without one get a cover drawn from their accent colour. Used on project cards; social crawlers cannot read SVG, so og:image must point at a PNG."
+				},
 				"note": {
 					"type": "string",
 					"description": "Free-text authoring note."

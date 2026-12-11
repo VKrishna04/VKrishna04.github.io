@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-import { useEffect, useState } from "react"
- 
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
 import {
@@ -28,6 +26,8 @@ import {
 } from "@heroicons/react/24/outline"
 import { parseColor, applyOpacity } from "../utils/themeUtils"
 import UnifiedIcon from "./UnifiedIcon"
+import ProjectCover from "./ProjectCover"
+import { resolveProjectCover, coverAccentFor } from "../utils/projectCover"
 import {
 	FaGithub,
 	FaReact,
@@ -99,6 +99,8 @@ const ProjectCard = ({
 	socialPreviewConfig = {},
 	dsaStats = null,
 	detailSlug = null,
+	priority = false,
+	showFeaturedBadge = true,
 }) => {
 	// Animation variants
 	const cardVariants = {
@@ -322,6 +324,37 @@ const ProjectCard = ({
 
 	const ProjectIcon = getProjectIcon()
 
+	const statItems = [
+		{
+			key: "forks",
+			count: project.forks_count,
+			url: project.statsUrls?.forksUrl,
+			label: "forks",
+			Icon: CodeBracketIcon,
+			hover: "hover:text-blue-400",
+		},
+		{
+			key: "watchers",
+			count: project.watchers_count,
+			url: project.statsUrls?.watchersUrl,
+			label: "watchers",
+			Icon: EyeIcon,
+			hover: "hover:text-green-400",
+		},
+		{
+			key: "issues",
+			count: project.open_issues_count,
+			url: project.statsUrls?.issuesUrl,
+			label: "issues",
+			Icon: ExclamationTriangleIcon,
+			hover: "hover:text-red-400",
+		},
+	].filter((item) => typeof item.count === "number" && item.count > 0)
+
+	const dsa = dsaStats?.stats || {}
+	const showDsaRow =
+		(dsa.easy || 0) + (dsa.medium || 0) + (dsa.hard || 0) > 0
+
 	// An explicit react-icons name from settings.json or the repo's manifest
 	// beats every guess above. Unknown names fall back to the guess rather than
 	// rendering nothing.
@@ -364,206 +397,12 @@ const ProjectCard = ({
 		},
 	}
 
-	// Get social image URL - priority: local settings -> GitHub social preview
-	const resolveRepoPathFromUrl = (url) => {
-		if (!url) return null
-		try {
-			const parsed = new URL(url)
-			if (!parsed.hostname.includes("github.com")) return null
-			const parts = parsed.pathname.split("/").filter(Boolean)
-			if (parts.length < 2) return null
-			return {
-				owner: parts[0],
-				repo: parts[1].replace(/\.git$/i, ""),
-			}
-		} catch {
-			return null
-		}
-	}
-
-	const resolveRepoPath = () => {
-		if (
-			typeof project.full_name === "string" &&
-			project.full_name.includes("/")
-		) {
-			const [owner, repo] = project.full_name.split("/")
-			if (owner && repo) {
-				return { owner, repo: repo.replace(/\.git$/i, "") }
-			}
-		}
-
-		return (
-			resolveRepoPathFromUrl(project.githubUrl) ||
-			resolveRepoPathFromUrl(project.html_url)
-		)
-	}
-
-	const getGitHubOpenGraphUrl = () => {
-		const repoPath = resolveRepoPath()
-		if (!repoPath) return null
-
-		const variant =
-			String(socialPreviewConfig?.opengraphVariant || "2").trim() || "2"
-
-		return `https://opengraph.githubassets.com/${encodeURIComponent(
-			variant
-		)}/${encodeURIComponent(repoPath.owner)}/${encodeURIComponent(repoPath.repo)}`
-	}
-
-	const getCustomPreviewFromProject = () => {
-		if (project.socialImage) return project.socialImage
-		if (project.imageUrl) return project.imageUrl
-		if (project.image) return project.image
-		return null
-	}
-
-	const getCustomOverridePreview = () => {
-		const overrides = socialPreviewConfig?.overrides
-		if (!overrides || typeof overrides !== "object") return null
-
-		const repoPath = resolveRepoPath()
-		const keys = [
-			project.full_name,
-			repoPath ? `${repoPath.owner}/${repoPath.repo}` : null,
-			project.name,
-		].filter(Boolean)
-
-		for (const key of keys) {
-			const overrideUrl = overrides[key]
-			if (typeof overrideUrl === "string" && overrideUrl.trim()) {
-				return overrideUrl.trim()
-			}
-		}
-
-		return null
-	}
-
-	const socialSources = (() => {
-		if (!showSocialImage) return []
-
-		const sources = []
-		const customUrl =
-			getCustomOverridePreview() || getCustomPreviewFromProject()
-		const githubUrl = getGitHubOpenGraphUrl()
-
-		if (customUrl) {
-			sources.push({
-				key: "custom",
-				label: "Custom",
-				url: customUrl,
-			})
-		}
-
-		if (githubUrl) {
-			sources.push({
-				key: "github-opengraph",
-				label: "GitHub",
-				url: githubUrl,
-			})
-		}
-
-		const uniqueByUrl = []
-		const seenUrls = new Set()
-		for (const source of sources) {
-			if (seenUrls.has(source.url)) continue
-			seenUrls.add(source.url)
-			uniqueByUrl.push(source)
-		}
-
-		return uniqueByUrl
-	})()
-
-	const orderSocialSources = (sources) => {
-		const defaultSource =
-			socialPreviewConfig?.defaultSource || "github-opengraph"
-
-		if (defaultSource === "none") return []
-
-		if (defaultSource === "custom") {
-			return [...sources].sort((a, b) => {
-				if (a.key === "custom") return -1
-				if (b.key === "custom") return 1
-				return 0
-			})
-		}
-
-		return [...sources].sort((a, b) => {
-			if (a.key === "github-opengraph") return -1
-			if (b.key === "github-opengraph") return 1
-			return 0
-		})
-	}
-
-	const [failedSourceKeys, setFailedSourceKeys] = useState([])
-	const [selectedSourceKey, setSelectedSourceKey] = useState(null)
-	const [isPreviewLoaded, setIsPreviewLoaded] = useState(false)
-	const [imgLoaded, setImgLoaded] = useState(false)
-	const [imgError, setImgError] = useState(false)
-
-	const orderedSources = orderSocialSources(socialSources)
-
-	const availableSources = orderedSources.filter(
-		(source) => !failedSourceKeys.includes(source.key)
-	)
-
-	const activeSocialSource =
-		availableSources.find((source) => source.key === selectedSourceKey) ||
-		availableSources[0] ||
-		null
-
-	useEffect(() => {
-		setFailedSourceKeys([])
-		setSelectedSourceKey(null)
-		setIsPreviewLoaded(false)
-	}, [project?.id, project?.name, showSocialImage])
-
-	useEffect(() => {
-		setIsPreviewLoaded(false)
-		setImgLoaded(false)
-		setImgError(false)
-		window.dispatchEvent(new Event("projects:masonry-reflow"))
-	}, [activeSocialSource?.url])
-
-	useEffect(() => {
-		if (!availableSources.length) {
-			setSelectedSourceKey(null)
-			return
-		}
-
-		const currentStillAvailable = availableSources.some(
-			(source) => source.key === selectedSourceKey
-		)
-		if (!currentStillAvailable) {
-			setSelectedSourceKey(availableSources[0].key)
-		}
-	}, [availableSources, selectedSourceKey])
-
-	const allowSourceToggle = socialPreviewConfig?.allowSourceToggle !== false
-	const showSourceToggle =
-		allowSourceToggle && socialSources.length > 1 && !!activeSocialSource
-
-	const handleSocialSourceLoad = () => {
-		setImgLoaded(true)
-		setIsPreviewLoaded(true)
-		window.dispatchEvent(new Event("projects:masonry-reflow"))
-	}
-
-	const handleSocialSourceError = () => {
-		if (!activeSocialSource) return
-		setIsPreviewLoaded(false)
-		setFailedSourceKeys((prev) => {
-			if (prev.includes(activeSocialSource.key)) return prev
-			return [...prev, activeSocialSource.key]
-		})
-		window.dispatchEvent(new Event("projects:masonry-reflow"))
-	}
-
-	const handleSourceSwitch = (sourceKey) => {
-		setFailedSourceKeys((prev) => prev.filter((key) => key !== sourceKey))
-		setSelectedSourceKey(sourceKey)
-		setIsPreviewLoaded(false)
-		window.dispatchEvent(new Event("projects:masonry-reflow"))
-	}
+	// Themed cover: a cover file from the project or settings, else one drawn
+	// from the accent colour (see ProjectCover). GitHub OpenGraph images are
+	// not used, they are white on a dark site.
+	const coverUrl = showSocialImage
+		? resolveProjectCover(project, socialPreviewConfig)
+		: ""
 
 	return (
 		<motion.div
@@ -574,67 +413,16 @@ const ProjectCard = ({
 				y: -8,
 				transition: { duration: 0.3 },
 			}}
-			className="bg-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-xl overflow-hidden hover:border-purple-500/50 transition-all duration-300 group h-full flex flex-col"
+			className="bg-gray-900/50 backdrop-blur-sm border border-gray-700/50 rounded-xl overflow-hidden hover:border-purple-500/50 transition-all duration-300 group h-full flex flex-col relative"
 		>
-			{/* Social Image */}
-			{activeSocialSource && (
-				<div className="relative w-full overflow-hidden rounded-t-xl bg-gray-900" style={{ aspectRatio: '2/1' }}>
-					{/* Skeleton while loading */}
-					{!isPreviewLoaded && !imgError && (
-						<div className="absolute inset-0 animate-pulse bg-gradient-to-br from-gray-800 to-gray-900" />
-					)}
-
-					{/* Initials fallback on error */}
-					{imgError && (
-						<div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-cyan-900/40 to-slate-900">
-							<span className="text-2xl font-bold text-cyan-400/60 select-none">
-								{(project.name || project.full_name || 'P')
-									.split(/[\s\-_]/)
-									.slice(0, 2)
-									.map(w => (w[0] || '').toUpperCase())
-									.join('')}
-							</span>
-						</div>
-					)}
-
-					{/* Actual image */}
-					{!imgError && activeSocialSource?.url && (
-						<img
-							src={activeSocialSource.url}
-							alt={`${project.name} preview`}
-							loading="lazy"
-							decoding="async"
-							fetchPriority={project.featured ? 'high' : 'auto'}
-							className={`w-full h-full object-cover transition-all duration-300 group-hover:scale-105 ${
-								imgLoaded ? "opacity-100" : "opacity-0"
-							}`}
-							onLoad={handleSocialSourceLoad}
-							onError={() => { setImgError(true); setIsPreviewLoaded(true); handleSocialSourceError(); }}
-						/>
-					)}
-					{showSourceToggle && (
-						<div className="absolute top-2 right-2 flex items-center gap-1 bg-black/50 rounded-md p-1 backdrop-blur-sm border border-white/10">
-							{socialSources.map((source) => {
-								const isActive = source.key === activeSocialSource.key
-								return (
-									<button
-										key={source.key}
-										type="button"
-										onClick={() => handleSourceSwitch(source.key)}
-										className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
-											isActive
-												? "bg-purple-500/70 text-white"
-												: "bg-white/10 text-gray-200 hover:bg-white/20"
-										}`}
-										title={`Use ${source.label} preview`}
-									>
-										{source.label}
-									</button>
-								)
-							})}
-						</div>
-					)}
-				</div>
+			{/* Cover */}
+			{showSocialImage && (
+				<ProjectCover
+					src={coverUrl}
+					name={project.name || project.full_name || ""}
+					accent={effectiveStyling.accentColor || coverAccentFor(project.name)}
+					priority={priority}
+				/>
 			)}
 
 			{/* Card Content */}
@@ -647,12 +435,14 @@ const ProjectCard = ({
 								⚡ CodeLedger
 							</span>
 						</div>
-						{dsaStats && (
+						{showDsaRow && (
 							<div className="flex gap-2 text-[11px] mb-2">
-								<span className="text-emerald-400">{dsaStats.stats?.easy || 0}E</span>
-								<span className="text-amber-400">{dsaStats.stats?.medium || 0}M</span>
-								<span className="text-rose-400">{dsaStats.stats?.hard || 0}H</span>
-								<span className="text-slate-500 ml-auto">{dsaStats.currentStreak || 0}d streak</span>
+								<span className="text-emerald-400">{dsa.easy || 0}E</span>
+								<span className="text-amber-400">{dsa.medium || 0}M</span>
+								<span className="text-rose-400">{dsa.hard || 0}H</span>
+								{dsaStats.currentStreak > 0 && (
+									<span className="text-slate-500 ml-auto">{dsaStats.currentStreak}d streak</span>
+								)}
 							</div>
 						)}
 					</div>
@@ -790,80 +580,44 @@ const ProjectCard = ({
 					</div>
 				)}
 
-				{/* Stats */}
-				<div className="flex items-center justify-between text-sm text-gray-400 mb-4">
-					<div className="flex items-center gap-3 flex-wrap">
-						{typeof project.forks_count === "number" && (
-							<div className="flex items-center space-x-1 whitespace-nowrap">
-								{project.statsUrls?.forksUrl ? (
+				{/* Stats: a zero count says nothing, so only counts above zero are drawn */}
+				{(statItems.length > 0 || project.updated_at) && (
+					<div className="flex items-center justify-between text-sm text-gray-400 mb-4">
+						<div className="flex items-center gap-3 flex-wrap">
+							{statItems.map(({ key, count, url, label, Icon, hover }) =>
+								url ? (
 									<a
-										href={project.statsUrls.forksUrl}
+										key={key}
+										href={url}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="flex items-center space-x-1 hover:text-blue-400 transition-colors"
-										title="View forks"
+										className={`inline-flex items-center gap-1 min-h-[24px] min-w-[24px] whitespace-nowrap transition-colors ${hover}`}
+										title={`View ${label}`}
+										aria-label={`${count} ${label}, opens on GitHub`}
 									>
-										<CodeBracketIcon className="w-4 h-4" />
-										<span>{project.forks_count}</span>
+										<Icon className="w-4 h-4" />
+										<span>{count}</span>
 									</a>
 								) : (
-									<>
-										<CodeBracketIcon className="w-4 h-4" />
-										<span>{project.forks_count}</span>
-									</>
-								)}
-							</div>
-						)}
-						{typeof project.watchers_count === "number" && (
-							<div className="flex items-center space-x-1 whitespace-nowrap">
-								{project.statsUrls?.watchersUrl ? (
-									<a
-										href={project.statsUrls.watchersUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="flex items-center space-x-1 hover:text-green-400 transition-colors"
-										title="View watchers"
+									<span
+										key={key}
+										className="inline-flex items-center gap-1 whitespace-nowrap"
+										title={label}
 									>
-										<EyeIcon className="w-4 h-4" />
-										<span>{project.watchers_count}</span>
-									</a>
-								) : (
-									<>
-										<EyeIcon className="w-4 h-4" />
-										<span>{project.watchers_count}</span>
-									</>
-								)}
-							</div>
-						)}
-						{typeof project.open_issues_count === "number" && (
-							<div className="flex items-center space-x-1 whitespace-nowrap">
-								{project.statsUrls?.issuesUrl ? (
-									<a
-										href={project.statsUrls.issuesUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										className="flex items-center space-x-1 hover:text-red-400 transition-colors"
-										title="View issues"
-									>
-										<ExclamationTriangleIcon className="w-4 h-4" />
-										<span>{project.open_issues_count}</span>
-									</a>
-								) : (
-									<>
-										<ExclamationTriangleIcon className="w-4 h-4" />
-										<span>{project.open_issues_count}</span>
-									</>
-								)}
-							</div>
-						)}
-						{project.updated_at && (
-							<div className="flex items-center space-x-1 whitespace-nowrap">
-								<CalendarIcon className="w-4 h-4" />
-								<span>{formatDate(project.updated_at)}</span>
-							</div>
-						)}
+										<Icon className="w-4 h-4" />
+										<span>{count}</span>
+									</span>
+								)
+							)}
+							{project.updated_at && (
+								<div className="flex items-center space-x-1 whitespace-nowrap">
+									<CalendarIcon className="w-4 h-4" />
+									<span>{formatDate(project.updated_at)}</span>
+								</div>
+							)}
+						</div>
 					</div>
-				</div>
+				)}
 
 				{/* Action Buttons */}
 				<div className="flex space-x-3 mt-auto">
@@ -916,7 +670,7 @@ const ProjectCard = ({
 			</div>
 
 			{/* Featured Badge */}
-			{project.featured && (
+			{project.featured && showFeaturedBadge && (
 				<div className="absolute top-4 right-4">
 					<span className="px-2 py-1 bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-xs font-bold rounded-full">
 						Featured

@@ -60,7 +60,7 @@ const NextPageNav = () => {
 	if (!next) return null
 
 	return (
-		<section className="relative border-t border-gray-800/60 bg-gray-950">
+		<section className="relative border-t border-gray-800/60">
 			<Link
 				to={next.path}
 				className="group block max-w-7xl mx-auto px-4 py-14 md:py-16"
@@ -70,9 +70,9 @@ const NextPageNav = () => {
 						<div className="text-xs uppercase tracking-[0.25em] text-gray-500 mb-2">
 							Next up
 						</div>
-						<div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent group-hover:from-primary-300 group-hover:to-accent-300 transition-colors duration-300">
+						<h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent group-hover:from-primary-300 group-hover:to-accent-300 transition-colors duration-300">
 							{next.label}
-						</div>
+						</h2>
 						<p className="mt-2 text-sm md:text-base text-gray-400">
 							{next.tagline}
 						</p>

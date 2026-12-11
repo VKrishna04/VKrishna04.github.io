@@ -84,7 +84,7 @@
   },
   "seo": {
     "title": "Krishna GSVV — Developer & AI Researcher",
-    "description": "Award-winning full-stack developer & AI researcher. {{prizeTotal}} in hackathon wins. IEEE-published researcher. 35+ open-source projects.",
+    "description": "Award-winning full-stack developer & AI researcher. {{prizeTotal}} in hackathon wins. IEEE-published researcher. 33 open-source projects.",
     "keywords": [
       "Full Stack Developer",
       "React",
@@ -118,7 +118,7 @@
     },
     "openGraph": {
       "title": "Krishna GSVV — Developer & AI Researcher",
-      "description": "Award-winning developer & AI researcher. IEEE publications, {{prizeTotal}} in hackathon wins, and 35+ open-source projects.",
+      "description": "Award-winning developer & AI researcher. IEEE publications, {{prizeTotal}} in hackathon wins, and 33 open-source projects.",
       "image": "https://vkrishna04.me/social.jpg",
       "imageWidth": 1200,
       "imageHeight": 630,
@@ -583,7 +583,7 @@
     "skillsNote": "Comprehensive skills showcase covering programming languages, frameworks, AI/ML tools, cloud platforms, and emerging technologies. Each skill includes relevant icons and color coding for better visual representation.",
     "stats": [
       {
-        "number": "35+",
+        "number": "33",
         "label": "Open Source Projects"
       },
       {
@@ -591,12 +591,8 @@
         "label": "Prize Money Won (INR)"
       },
       {
-        "number": "1000+",
-        "label": "GitHub Contributions"
-      },
-      {
-        "number": "35+",
-        "label": "Technologies Mastered"
+        "number": "45",
+        "label": "Technologies Used"
       },
       {
         "number": "2+",
@@ -740,11 +736,16 @@
       "defaultSource": "github-opengraph",
       "opengraphVariant": "2",
       "allowSourceToggle": true,
-      "overrides": {
-        "Life-Experimentalist/RanobeGemini": "https://opengraph.githubassets.com/2/Life-Experimentalist/RanobeGemini",
-        "RanobeGemini": "https://opengraph.githubassets.com/2/Life-Experimentalist/RanobeGemini"
+      "overrides": {},
+      "covers": {
+        "cognigate": "/covers/cognigate.svg",
+        "chronos-ledger": "/covers/chronos.svg",
+        "equilens": "/covers/equilens.svg",
+        "loginlens": "/covers/loginlens.svg",
+        "ranobegemini": "/covers/ranobegemini.svg",
+        "zeromb": "/covers/zeromb.svg"
       },
-      "note": "opengraphVariant can be 0,1,2,etc and mostly changes cache behavior. If GitHub OpenGraph is rate-limited, card falls back to custom image and users can switch sources when both are available."
+      "note": "Cards show a themed cover from covers (keyed by repo name, any case) and draw one from the project's accent colour when there is none. GitHub OpenGraph images are not used on cards: they are white. Cover SVGs are for on-page use only; social crawlers need a PNG."
     },
     "tagStyles": {
       "topics": {
@@ -2955,7 +2956,7 @@
         "organization": "GitHub / Life-Experimentalist",
         "period": "2023 - Present",
         "description": [
-          "Maintain 35+ open-source repositories under the Life-Experimentalist GitHub organization, including tools with active community usage.",
+          "Maintain 33 public open-source repositories under the Life-Experimentalist GitHub organization, including tools with active community usage.",
           "Review pull requests, triage issues, write documentation, and mentor contributors on projects ranging from VS Code extensions to AI research tooling."
         ]
       }
