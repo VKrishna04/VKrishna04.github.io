@@ -1,0 +1,81 @@
+Third-party notices
+
+The icons on this site come from the sets below, packaged by react-icons
+(https://github.com/react-icons/react-icons). Each set keeps its own license.
+Some are recoloured or resized with CSS.
+
+Ant Design Icons
+  https://github.com/ant-design/ant-design-icons
+  License: MIT https://opensource.org/licenses/MIT
+
+BoxIcons
+  https://github.com/atisawd/boxicons
+  License: MIT https://github.com/atisawd/boxicons/blob/master/LICENSE
+
+Bootstrap Icons
+  https://github.com/twbs/icons
+  License: MIT https://opensource.org/licenses/MIT
+
+Devicons
+  https://vorillaz.github.io/devicons/
+  License: MIT https://opensource.org/licenses/MIT
+
+Font Awesome 5
+  https://fontawesome.com/
+  License: CC BY 4.0 License https://creativecommons.org/licenses/by/4.0/
+
+Flat Color Icons
+  https://github.com/icons8/flat-color-icons
+  License: MIT https://opensource.org/licenses/MIT
+
+Feather
+  https://feathericons.com/
+  License: MIT https://github.com/feathericons/feather/blob/master/LICENSE
+
+Game Icons
+  https://game-icons.net/
+  License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+Github Octicons icons
+  https://octicons.github.com/
+  License: MIT https://github.com/primer/octicons/blob/master/LICENSE
+
+Heroicons
+  https://github.com/tailwindlabs/heroicons
+  License: MIT https://opensource.org/licenses/MIT
+
+Heroicons 2
+  https://github.com/tailwindlabs/heroicons
+  License: MIT https://opensource.org/licenses/MIT
+
+Lucide
+  https://lucide.dev/
+  License: ISC https://github.com/lucide-icons/lucide/blob/main/LICENSE
+
+Material Design icons
+  http://google.github.io/material-design-icons/
+  License: Apache License Version 2.0 https://github.com/google/material-design-icons/blob/master/LICENSE
+
+Phosphor Icons
+  https://github.com/phosphor-icons/core
+  License: MIT https://github.com/phosphor-icons/core/blob/main/LICENSE
+
+Remix Icon
+  https://github.com/Remix-Design/RemixIcon
+  License: Apache License Version 2.0 http://www.apache.org/licenses/
+
+Simple Icons
+  https://simpleicons.org/
+  License: CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+
+Tabler Icons
+  https://github.com/tabler/tabler-icons
+  License: MIT https://opensource.org/licenses/MIT
+
+VS Code Icons
+  https://github.com/microsoft/vscode-codicons
+  License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Weather Icons
+  https://erikflowers.github.io/weather-icons/
+  License: SIL OFL 1.1 http://scripts.sil.org/OFL
