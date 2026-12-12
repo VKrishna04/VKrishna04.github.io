@@ -14,10 +14,12 @@
  * limitations under the License.
  */
 
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
 import {
 	CodeBracketIcon,
+	InformationCircleIcon,
 	CalendarIcon,
 	ArrowTopRightOnSquareIcon,
 	EyeIcon,
@@ -27,7 +29,12 @@ import {
 import { parseColor, applyOpacity } from "../utils/themeUtils"
 import UnifiedIcon from "./UnifiedIcon"
 import ProjectCover from "./ProjectCover"
-import { resolveProjectCover, coverAccentFor } from "../utils/projectCover"
+import ProjectDetailsPopover from "./ProjectDetailsPopover"
+import {
+	resolveProjectCover,
+	resolveSocialSources,
+	coverAccentFor,
+} from "../utils/projectCover"
 import {
 	FaGithub,
 	FaReact,
@@ -89,6 +96,18 @@ import {
 	SiGooglecloud,
 } from "react-icons/si"
 
+// Only one details popover is open at a time; opening one closes the last.
+let activePopover = null
+
+// Narrow screens and touch devices get the details as a centred sheet rather
+// than a popover beside the card, which has no room there.
+const prefersSheet = () =>
+	typeof window !== "undefined" &&
+	window.matchMedia("(max-width: 639px), (pointer: coarse)").matches
+
+const HOVER_DELAY_MS = 350
+const LEAVE_DELAY_MS = 200
+
 const ProjectCard = ({
 	project,
 	index = 0,
@@ -101,6 +120,7 @@ const ProjectCard = ({
 	detailSlug = null,
 	priority = false,
 	showFeaturedBadge = true,
+	manifestIcon = "",
 }) => {
 	// Animation variants
 	const cardVariants = {
@@ -358,8 +378,9 @@ const ProjectCard = ({
 	// An explicit react-icons name from settings.json or the repo's manifest
 	// beats every guess above. Unknown names fall back to the guess rather than
 	// rendering nothing.
-	const iconName = /^[A-Z][A-Za-z0-9]{1,39}$/.test(project.icon || "")
-		? project.icon
+	const chosenIcon = project.icon || manifestIcon
+	const iconName = /^[A-Z][A-Za-z0-9]{1,39}$/.test(chosenIcon || "")
+		? chosenIcon
 		: ""
 
 	// Determine effective styling: per-project styling -> global props -> defaults
@@ -404,7 +425,160 @@ const ProjectCard = ({
 		? resolveProjectCover(project, socialPreviewConfig)
 		: ""
 
+	// Details popover: opens on mouse hover, on keyboard focus, or from the
+	// "more" button (the only way on touch). Hover and focus show a preview;
+	// the button pins it, moves focus into it and closes it again on Escape.
+	const [phase, setPhase] = useState("closed") // closed | preview | pinned
+	const [everOpened, setEverOpened] = useState(false)
+	const [asSheet, setAsSheet] = useState(false)
+	const phaseRef = useRef("closed")
+	const timerRef = useRef(0)
+	const skipFocusOpen = useRef(false)
+	const anchorRef = useRef(null)
+	const buttonRef = useRef(null)
+	const panelRef = useRef(null)
+	const popoverId = useId()
+	const token = useRef({})
+
+	const changePhase = useCallback((next) => {
+		phaseRef.current = next
+		setPhase(next)
+	}, [])
+
+	const closePopover = useCallback(
+		(restoreFocus = false) => {
+			clearTimeout(timerRef.current)
+			const wasPinned = phaseRef.current === "pinned"
+			changePhase("closed")
+			if (activePopover?.token === token.current) activePopover = null
+			if (restoreFocus && wasPinned && buttonRef.current) {
+				skipFocusOpen.current = true
+				buttonRef.current.focus({ preventScroll: true })
+				skipFocusOpen.current = false
+			}
+		},
+		[changePhase]
+	)
+
+	const openPopover = useCallback(
+		(next) => {
+			clearTimeout(timerRef.current)
+			if (activePopover && activePopover.token !== token.current) {
+				activePopover.close()
+			}
+			activePopover = { token: token.current, close: closePopover }
+			setEverOpened(true)
+			changePhase(next)
+		},
+		[changePhase, closePopover]
+	)
+
+	// Escape, and a press outside a pinned popover, close it. Both listeners
+	// exist only while it is open.
+	useEffect(() => {
+		if (phase === "closed") return undefined
+		const onKeyDown = (event) => {
+			if (event.key === "Escape") closePopover(true)
+		}
+		const onPointerDown = (event) => {
+			if (phaseRef.current !== "pinned") return
+			const inside = (node) => node && node.contains(event.target)
+			if (!inside(panelRef.current) && !inside(anchorRef.current)) {
+				closePopover()
+			}
+		}
+		document.addEventListener("keydown", onKeyDown)
+		document.addEventListener("pointerdown", onPointerDown)
+		return () => {
+			document.removeEventListener("keydown", onKeyDown)
+			document.removeEventListener("pointerdown", onPointerDown)
+		}
+	}, [phase, closePopover])
+
+	useEffect(
+		() => () => {
+			clearTimeout(timerRef.current)
+			if (activePopover?.token === token.current) activePopover = null
+		},
+		[]
+	)
+
+	const handlePointerEnter = (event) => {
+		if (event.pointerType !== "mouse" || prefersSheet()) return
+		clearTimeout(timerRef.current)
+		if (phaseRef.current === "closed") {
+			timerRef.current = setTimeout(
+				() => openPopover("preview"),
+				HOVER_DELAY_MS
+			)
+		}
+	}
+
+	const handlePointerLeave = (event) => {
+		if (event.pointerType !== "mouse") return
+		clearTimeout(timerRef.current)
+		// A pinned popover stays until the reader closes it
+		if (phaseRef.current === "preview") {
+			timerRef.current = setTimeout(() => closePopover(), LEAVE_DELAY_MS)
+		}
+	}
+
+	const handleFocus = (event) => {
+		if (skipFocusOpen.current || phaseRef.current !== "closed") return
+		if (prefersSheet() || !event.target.matches?.(":focus-visible")) return
+		openPopover("preview")
+	}
+
+	const handleBlur = (event) => {
+		if (phaseRef.current !== "preview") return
+		const next = event.relatedTarget
+		if (!next) return
+		if (anchorRef.current?.contains(next) || panelRef.current?.contains(next)) {
+			return
+		}
+		closePopover()
+	}
+
+	const handleMoreClick = () => {
+		if (phaseRef.current === "pinned") {
+			closePopover(true)
+			return
+		}
+		setAsSheet(prefersSheet())
+		openPopover("pinned")
+	}
+
+	const chipIcon = (name) => {
+		const Icon = getTechnologyIcon(name)
+		return Icon === CodeBracketIcon ? null : Icon
+	}
+	const topicChipStyle = {
+		backgroundColor: applyOpacity(
+			parseColor(effectiveAccent),
+			effectiveTagStyles.topics.backgroundOpacity
+		),
+		color: effectiveTagStyles.topics.textColor,
+		border: `1px solid ${applyOpacity(
+			parseColor(effectiveAccent),
+			effectiveTagStyles.topics.borderOpacity
+		)}`,
+	}
+	const techChipStyle = {
+		backgroundColor: effectiveTagStyles.technologies.backgroundColor,
+		color: effectiveTagStyles.technologies.textColor,
+		border: `1px solid ${effectiveTagStyles.technologies.borderColor}`,
+	}
+	const detailsName = project.name || project.full_name || "this project"
+
 	return (
+		<div
+			ref={anchorRef}
+			className="h-full"
+			onPointerEnter={handlePointerEnter}
+			onPointerLeave={handlePointerLeave}
+			onFocus={handleFocus}
+			onBlur={handleBlur}
+		>
 		<motion.div
 			variants={cardVariants}
 			initial="hidden"
@@ -491,6 +665,19 @@ const ProjectCard = ({
 						</div>
 					</div>
 
+					{/* Details: the touch and keyboard route to the popover */}
+						<button
+							ref={buttonRef}
+							type="button"
+							onClick={handleMoreClick}
+							aria-haspopup="dialog"
+							aria-expanded={phase === "pinned"}
+							aria-controls={phase === "closed" ? undefined : popoverId}
+							aria-label={`More details about ${detailsName}`}
+							className="ml-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:text-white"
+						>
+							<InformationCircleIcon className="h-5 w-5" />
+						</button>
 				</div>
 
 				{/* Description */}
@@ -687,6 +874,32 @@ const ProjectCard = ({
 				</div>
 			)}
 		</motion.div>
+
+		{/* Nothing below exists, and no image is requested, until first open */}
+		{everOpened && (
+			<ProjectDetailsPopover
+				open={phase !== "closed"}
+				modal={asSheet}
+				pinned={phase === "pinned"}
+				anchorRef={anchorRef}
+				panelRef={panelRef}
+				id={popoverId}
+				onClose={() => closePopover(true)}
+				project={project}
+				accent={effectiveAccent}
+				iconName={iconName}
+				FallbackIcon={ProjectIcon}
+				getTechnologyIcon={chipIcon}
+				languageColor={getLanguageColor}
+				topicStyle={topicChipStyle}
+				techStyle={techChipStyle}
+				socialSources={resolveSocialSources(project, socialPreviewConfig)}
+				allowSourceToggle={socialPreviewConfig?.allowSourceToggle !== false}
+				coverUrl={coverUrl}
+				detailSlug={detailSlug}
+			/>
+		)}
+		</div>
 	)
 }
 

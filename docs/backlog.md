@@ -15,3 +15,7 @@
   source of truth and the UI is composed from it, so a portfolio can be built
   from data alone (asked 2026-12-12). Feeds the generator too.
 - Project page header cover: wire resolveProjectCover into ProjectDetail.jsx (cards already use it).
+- 2026-12-12 Home animation regressed after the Package B / A2UI changes: find the cause and restore it.
+- 2026-12-12 Project cards: hover popover (or small modal) showing the details removed from the card (stats, extra tags, languages, dates, links).
+- 2026-12-12 Project cards: show the older GitHub repo social preview (opengraph / repo social image, when it exists) on hover, loaded lazily on hover only.
+- 2026-12-12 Project cards: use each project's logo or icon where one exists (settings, .portfolio manifest, repo assets).

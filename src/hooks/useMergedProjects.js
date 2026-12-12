@@ -134,6 +134,7 @@ const useMergedProjects = () => {
 						...matchingGithubRepo, // Start with GitHub repo data
 						// Override with static project fields
 						id: staticProject.id || matchingGithubRepo.id,
+						icon: staticProject.icon,
 						category: staticProject.category,
 						groups: staticProject.groups || [],
 						featured: staticProject.featured,
@@ -218,6 +219,7 @@ const useMergedProjects = () => {
 
 					merged.push({
 						id: staticProject.id,
+						icon: staticProject.icon,
 						name: staticProject.name,
 						description: staticProject.description,
 						html_url: githubUrl,

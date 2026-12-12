@@ -242,6 +242,9 @@ const Projects = () => {
 	// build-time index (rather than guessing) means a card only ever links to a
 	// page that actually exists, and repo-chosen custom slugs are honoured.
 	const [detailSlugs, setDetailSlugs] = useState({})
+	// The icon each manifest chose, keyed by slug. Settings entries rarely name
+	// one, so without this a card falls back to a guess from its language.
+	const [manifestIcons, setManifestIcons] = useState({})
 	// Curation for repos settings.json never mentions: their manifest's
 	// tier/order/featured land in the index, and this maps them back onto the
 	// GitHub-only cards, which otherwise all sit at secondary/999.
@@ -253,7 +256,9 @@ const Projects = () => {
 				if (!data?.projects) return
 				const map = {}
 				const curation = {}
+				const icons = {}
 				for (const p of data.projects) {
+					if (p.icon) icons[p.slug] = p.icon
 					if (p.repo) map[p.repo.toLowerCase()] = p.slug
 					map[p.slug] = p.slug
 					if (p.source === "discovered" && p.repo) {
@@ -265,6 +270,7 @@ const Projects = () => {
 					}
 				}
 				setDetailSlugs(map)
+				setManifestIcons(icons)
 				setManifestCuration(curation)
 			})
 			.catch(() => {
@@ -1486,6 +1492,7 @@ const Projects = () => {
 														}
 														dsaStats={repo.codeLedgerProject ? dsaData : null}
 														detailSlug={detailSlugFor(repo)}
+														manifestIcon={manifestIcons[detailSlugFor(repo)]}
 														// first row of the first group is above the fold
 														priority={groupIndex === 0 && repoIndex < 3}
 														// every card in Flagship is featured, so the badge

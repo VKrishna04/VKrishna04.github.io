@@ -71,6 +71,74 @@ export function resolveProjectCover(project, config = {}) {
 	)
 }
 
+/** owner/repo for a project, from its full name or its GitHub URL. */
+export function resolveRepoPath(project) {
+	if (!project) return null
+	const fullName = project.full_name
+	if (typeof fullName === "string" && fullName.includes("/")) {
+		const [owner, repo] = fullName.split("/")
+		if (owner && repo) return { owner, repo: repo.replace(/\.git$/i, "") }
+	}
+	for (const url of [project.githubUrl, project.html_url]) {
+		const match = /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/#?]+)/i.exec(
+			url || ""
+		)
+		if (match) return { owner: match[1], repo: match[2].replace(/\.git$/i, "") }
+	}
+	return null
+}
+
+const safeImageUrl = (value) =>
+	/^(https:\/\/|\/(?!\/))/i.test(value) ? value : ""
+
+/**
+ * The repo social preview images a project can show in its details popover,
+ * in the order they should be tried: [{ key, label, url }].
+ *
+ * A custom image (settings override, or a social/image field on the project)
+ * comes first, then GitHub's generated card. settings.projects.socialPreview
+ * decides the rest: defaultSource "none" turns remote previews off,
+ * opengraphVariant picks the GitHub card variant. Private projects never get a
+ * GitHub card, and a project with no repo has nothing to ask GitHub for.
+ *
+ * Nothing here loads anything: the popover requests the URL only once it first
+ * opens, so a page of cards makes no GitHub image requests.
+ */
+export function resolveSocialSources(project, config = {}) {
+	if (!project || config?.defaultSource === "none") return []
+	const sources = []
+
+	const keys = [
+		project.name,
+		project.full_name && project.full_name.split("/").pop(),
+		project.slug,
+	]
+	const custom = safeImageUrl(
+		lookup(config?.overrides, keys) ||
+			usable(project.socialImage) ||
+			usable(project.imageUrl) ||
+			usable(project.image)
+	)
+	if (custom) sources.push({ key: "custom", label: "Custom", url: custom })
+
+	const repoPath = project.visibility === "private" ? null : resolveRepoPath(project)
+	if (repoPath) {
+		const variant = /^[A-Za-z0-9_-]{1,8}$/.test(
+			String(config?.opengraphVariant || "")
+		)
+			? config.opengraphVariant
+			: "2"
+		sources.push({
+			key: "github-opengraph",
+			label: "GitHub",
+			url: `https://opengraph.githubassets.com/${variant}/${encodeURIComponent(
+				repoPath.owner
+			)}/${encodeURIComponent(repoPath.repo)}`,
+		})
+	}
+	return sources
+}
+
 /** Stable 0..1 value from a name, so generated covers differ but never shuffle. */
 export function nameHash(name) {
 	let h = 0
