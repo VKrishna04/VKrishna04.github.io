@@ -159,9 +159,9 @@ export const HeroTitle = ({ greeting, name, gradient }) => {
 	)
 }
 
-/* Typewriter Effect. The box keeps its height from the first paint, and
-   the first string is shown whole, so there is never a lone letter and a
-   gap. Reduced motion gets that first string and nothing else. */
+/* Typewriter Effect. The box keeps its height from the first paint so typing
+   the first string in does not move the lines below it. Reduced motion gets
+   the first string whole and nothing else. */
 export const TypewriterLine = ({ strings, options }) => {
 	const fadeInUp = useStagger()
 	const reduceMotion = useReducedMotion()
@@ -179,17 +179,11 @@ export const TypewriterLine = ({ strings, options }) => {
 				) : (
 					<Typewriter
 						options={{
+							strings: typewriterStrings,
+							autoStart: typewriterSettings.autoStart ?? true,
 							loop: typewriterSettings.loop ?? true,
+							deleteSpeed: typewriterSettings.deleteSpeed || 50,
 							delay: typewriterSettings.delay || 100,
-						}}
-						onInit={(typewriter) => {
-							const deleteSpeed = typewriterSettings.deleteSpeed || 50
-							typewriterStrings.forEach((text, i) => {
-								if (i === 0) typewriter.pasteString(text, null)
-								else typewriter.typeString(text)
-								typewriter.pauseFor(2000).deleteAll(deleteSpeed)
-							})
-							typewriter.start()
 						}}
 					/>
 				))}
