@@ -2450,6 +2450,107 @@
         "groups": [
           "quality-of-life"
         ]
+      },
+      {
+        "id": "31",
+        "name": "Gawah",
+        "icon": "SiGooglegemini",
+        "description": "A witness for spoken deals. One person says the deal, the other hears it explained in their own language and approves it by voice, and a sealed record is kept. Not a legal contract.",
+        "technologies": [
+          "TypeScript",
+          "TanStack Start",
+          "React",
+          "Gemini Live",
+          "Google Cloud Run"
+        ],
+        "category": "Web App",
+        "featured": false,
+        "showInAbout": false,
+        "showInProjects": true,
+        "status": "Active Development",
+        "startDate": "2026-11-30",
+        "endDate": null,
+        "githubUrl": "https://github.com/Life-Experimentalist/Gawah",
+        "liveUrl": "https://gawah.vkrishna04.me/",
+        "demoUrl": "",
+        "documentationUrl": "https://github.com/Life-Experimentalist/Gawah#readme",
+        "imageUrl": "",
+        "tags": [
+          "voice",
+          "gemini",
+          "multilingual",
+          "typescript"
+        ],
+        "highlights": [
+          "Both people approve the same terms by voice before a deal is sealed",
+          "Sealed records are append-only and hash-chained",
+          "Built by a team of three"
+        ],
+        "stats": {
+          "stars": 0,
+          "forks": 0,
+          "watchers": 0,
+          "issues": 0
+        },
+        "statsUrls": {
+          "starsUrl": "https://github.com/Life-Experimentalist/Gawah/stargazers",
+          "forksUrl": "https://github.com/Life-Experimentalist/Gawah/network/members",
+          "watchersUrl": "https://github.com/Life-Experimentalist/Gawah/watchers",
+          "issuesUrl": "https://github.com/Life-Experimentalist/Gawah/issues"
+        },
+        "tier": "secondary",
+        "order": 16
+      },
+      {
+        "id": "32",
+        "name": "Parley",
+        "icon": "SiPaypal",
+        "description": "A small invoicing tool for freelancers who bill clients abroad. Say or type what you billed, check the invoice, send it through PayPal, and approve the reminders it drafts when payment is late.",
+        "technologies": [
+          "JavaScript",
+          "Node.js",
+          "Express",
+          "PayPal Invoicing API",
+          "Gemini",
+          "Claude"
+        ],
+        "category": "Web App",
+        "featured": false,
+        "showInAbout": false,
+        "showInProjects": true,
+        "status": "Active Development",
+        "startDate": "2026-11-12",
+        "endDate": null,
+        "githubUrl": "https://github.com/Life-Experimentalist/parley",
+        "liveUrl": "https://parley.vkrishna04.me/",
+        "demoUrl": "",
+        "documentationUrl": "https://github.com/Life-Experimentalist/parley#readme",
+        "imageUrl": "",
+        "tags": [
+          "invoicing",
+          "paypal",
+          "freelancing",
+          "ai"
+        ],
+        "highlights": [
+          "Turns a spoken or typed sentence into an invoice you can edit",
+          "Drafts reminders for late invoices and sends them only after you read them",
+          "Built for the PayPal AI Hackathon"
+        ],
+        "stats": {
+          "stars": 0,
+          "forks": 0,
+          "watchers": 0,
+          "issues": 0
+        },
+        "statsUrls": {
+          "starsUrl": "https://github.com/Life-Experimentalist/parley/stargazers",
+          "forksUrl": "https://github.com/Life-Experimentalist/parley/network/members",
+          "watchersUrl": "https://github.com/Life-Experimentalist/parley/watchers",
+          "issuesUrl": "https://github.com/Life-Experimentalist/parley/issues"
+        },
+        "tier": "secondary",
+        "order": 17
       }
     ],
     "staticProjectsNote": "Configure static projects when mode is set to 'static'. Each project should have: id, name, description, technologies array, category, featured (boolean), showInAbout (boolean), status, startDate, endDate (null for ongoing), githubUrl, liveUrl, demoUrl, documentationUrl, imageUrl, tags array, highlights array, and stats object with stars/forks/watchers/issues",
