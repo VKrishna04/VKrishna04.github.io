@@ -278,7 +278,11 @@ async function main() {
 				})
 			}
 
-			const html = "<!doctype html>\n" + (await page.evaluate(() => document.documentElement.outerHTML))
+			// Cloudflare rewrites addresses in served HTML into /cdn-cgi/l/email-protection
+			// links, which crawlers then follow to a 404. These markers switch that off.
+			const html = ("<!doctype html>\n" + (await page.evaluate(() => document.documentElement.outerHTML)))
+				.replace(/<body[^>]*>/, "$&<!--email_off-->")
+				.replace("</body>", "<!--/email_off--></body>")
 			const outFile =
 				route === "/"
 					? path.join(DIST, "index.html")
